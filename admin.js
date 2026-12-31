@@ -139,6 +139,19 @@ function populateAll() {
   renderAdminStockTable();
 }
 
+function toggleAdminMobileNav(forceClose) {
+  const nav = document.getElementById('admin-primary-nav');
+  const toggleBtn = document.getElementById('admin-mobile-nav-toggle');
+  const iconEl = document.getElementById('admin-mobile-nav-icon');
+  if (!nav || !toggleBtn) return;
+
+  const isCurrentlyHidden = nav.classList.contains('hidden');
+  const shouldOpen = forceClose === true ? false : isCurrentlyHidden;
+  nav.classList.toggle('hidden', !shouldOpen);
+  toggleBtn.setAttribute('aria-expanded', String(shouldOpen));
+  if (iconEl) iconEl.textContent = shouldOpen ? 'close' : 'menu';
+}
+
 function switchAdminTab(tabName, btn) {
   document.querySelectorAll('.tab-btn').forEach(b => {
     b.classList.remove('bg-primary', 'text-on-primary');
@@ -148,6 +161,7 @@ function switchAdminTab(tabName, btn) {
   btn.classList.remove('text-on-surface-muted', 'hover:bg-surface-subtle');
   btn.classList.add('bg-primary', 'text-on-primary');
   document.getElementById(`tab-${tabName}`).classList.add('active');
+  toggleAdminMobileNav(true);
 }
 
 function switchStockSubtab(tab) {

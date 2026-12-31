@@ -225,6 +225,20 @@ function renderPosterQr() {
   }
 }
 
+function toggleMobileNav(forceClose) {
+  const nav = document.getElementById('primary-nav');
+  const toggleBtn = document.getElementById('mobile-nav-toggle');
+  const iconEl = document.getElementById('mobile-nav-icon');
+  if (!nav || !toggleBtn) return;
+
+  const isCurrentlyHidden = nav.classList.contains('hidden');
+  const shouldOpen = forceClose === true ? false : isCurrentlyHidden;
+
+  nav.classList.toggle('hidden', !shouldOpen);
+  toggleBtn.setAttribute('aria-expanded', String(shouldOpen));
+  if (iconEl) iconEl.textContent = shouldOpen ? 'close' : 'menu';
+}
+
 function switchTab(tabId) {
   const panels = ['home', 'licences', 'pharmacist', 'directory', 'poster', 'contact'];
   panels.forEach(p => {
@@ -242,16 +256,23 @@ function switchTab(tabId) {
       btnEl.classList.add('text-on-surface-muted', 'hover:bg-surface-subtle', 'hover:text-on-surface');
     }
   });
+  toggleMobileNav(true);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function toggleLanguage() {
   currentLang = currentLang === 'en' ? 'hi' : 'en';
   document.documentElement.classList.toggle('hindi-mode', currentLang === 'hi');
-  document.getElementById('lang-label-en').classList.toggle('underline', currentLang === 'en');
-  document.getElementById('lang-label-en').classList.toggle('opacity-80', currentLang !== 'en');
-  document.getElementById('lang-label-hi').classList.toggle('underline', currentLang === 'hi');
-  document.getElementById('lang-label-hi').classList.toggle('opacity-80', currentLang !== 'hi');
+  const enLbl = document.getElementById('lang-label-en');
+  const hiLbl = document.getElementById('lang-label-hi');
+  if (enLbl) {
+    enLbl.classList.toggle('underline', currentLang === 'en');
+    enLbl.classList.toggle('opacity-80', currentLang !== 'en');
+  }
+  if (hiLbl) {
+    hiLbl.classList.toggle('underline', currentLang === 'hi');
+    hiLbl.classList.toggle('opacity-80', currentLang !== 'hi');
+  }
 
   const dict = I18N[currentLang];
   document.querySelectorAll('[data-i18n]').forEach(el => {

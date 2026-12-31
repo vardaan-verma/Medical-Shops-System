@@ -1,7 +1,25 @@
 {
-  "lastUpdatedIST": "31 Dec 2026, 10:30 AM IST",
+  "lastUpdatedIST": "31 Dec 2026, 02:39 pm IST",
   "nextUpdateDue": "07 Jan 2027",
   "medicines": [
+    {
+      "id": "m_1798708164449_108",
+      "rx": true,
+      "name": "Hu",
+      "brandName": "Hu",
+      "genericName": "Generic Formulation",
+      "manufacturer": "Standard Pharma",
+      "category": "Tablets & Capsules",
+      "packSize": "Strip of 10",
+      "batchNo": "BTH-2026-NEW",
+      "mfgDate": "2026-12",
+      "expiryDate": "2028-11",
+      "qty": 20,
+      "status": "In Stock",
+      "ptr": 39,
+      "ptc": 45,
+      "mrp": 50
+    },
     {
       "id": "m1",
       "rx": true,
@@ -16,9 +34,9 @@
       "expiryDate": "2027-08",
       "qty": 28,
       "status": "In Stock",
-      "ptr": 162.00,
-      "ptc": 195.00,
-      "mrp": 223.00
+      "ptr": 162,
+      "ptc": 195,
+      "mrp": 223
     },
     {
       "id": "m2",
@@ -34,9 +52,9 @@
       "expiryDate": "2028-03",
       "qty": 64,
       "status": "In Stock",
-      "ptr": 24.50,
-      "ptc": 30.00,
-      "mrp": 34.00
+      "ptr": 24.5,
+      "ptc": 30,
+      "mrp": 34
     },
     {
       "id": "m3",
@@ -52,9 +70,9 @@
       "expiryDate": "2028-04",
       "qty": 45,
       "status": "In Stock",
-      "ptr": 148.00,
-      "ptc": 180.00,
-      "mrp": 210.00
+      "ptr": 148,
+      "ptc": 180,
+      "mrp": 210
     },
     {
       "id": "m4",
@@ -70,9 +88,9 @@
       "expiryDate": "2027-12",
       "qty": 32,
       "status": "In Stock",
-      "ptr": 94.00,
-      "ptc": 115.00,
-      "mrp": 132.00
+      "ptr": 94,
+      "ptc": 115,
+      "mrp": 132
     },
     {
       "id": "m5",
@@ -88,9 +106,9 @@
       "expiryDate": "2028-02",
       "qty": 40,
       "status": "In Stock",
-      "ptr": 168.00,
-      "ptc": 205.00,
-      "mrp": 224.00
+      "ptr": 168,
+      "ptc": 205,
+      "mrp": 224
     },
     {
       "id": "m6",
@@ -106,9 +124,9 @@
       "expiryDate": "2028-05",
       "qty": 4,
       "status": "Low Stock",
-      "ptr": 148.00,
-      "ptc": 182.00,
-      "mrp": 208.00
+      "ptr": 148,
+      "ptc": 182,
+      "mrp": 208
     },
     {
       "id": "m7",
@@ -124,9 +142,9 @@
       "expiryDate": "2028-06",
       "qty": 90,
       "status": "In Stock",
-      "ptr": 4.20,
-      "ptc": 5.00,
-      "mrp": 6.00
+      "ptr": 4.2,
+      "ptc": 5,
+      "mrp": 6
     },
     {
       "id": "m8",
@@ -142,9 +160,9 @@
       "expiryDate": "2027-01",
       "qty": 5,
       "status": "Low Stock",
-      "ptr": 72.00,
-      "ptc": 88.00,
-      "mrp": 101.00
+      "ptr": 72,
+      "ptc": 88,
+      "mrp": 101
     },
     {
       "id": "m9",
@@ -160,9 +178,9 @@
       "expiryDate": "2028-03",
       "qty": 25,
       "status": "In Stock",
-      "ptr": 240.00,
-      "ptc": 290.00,
-      "mrp": 330.00
+      "ptr": 240,
+      "ptc": 290,
+      "mrp": 330
     },
     {
       "id": "m10",
@@ -178,9 +196,9 @@
       "expiryDate": "2028-02",
       "qty": 30,
       "status": "In Stock",
-      "ptr": 105.00,
-      "ptc": 128.00,
-      "mrp": 144.00
+      "ptr": 105,
+      "ptc": 128,
+      "mrp": 144
     },
     {
       "id": "m11",
@@ -196,9 +214,9 @@
       "expiryDate": "2028-07",
       "qty": 55,
       "status": "In Stock",
-      "ptr": 39.00,
-      "ptc": 48.00,
-      "mrp": 55.00
+      "ptr": 39,
+      "ptc": 48,
+      "mrp": 55
     },
     {
       "id": "m12",
@@ -214,9 +232,9 @@
       "expiryDate": "2027-08",
       "qty": 18,
       "status": "In Stock",
-      "ptr": 104.00,
-      "ptc": 125.00,
-      "mrp": 142.00
+      "ptr": 104,
+      "ptc": 125,
+      "mrp": 142
     },
     {
       "id": "m13",
@@ -232,9 +250,9 @@
       "expiryDate": "2028-05",
       "qty": 4,
       "status": "Low Stock",
-      "ptr": 115.00,
-      "ptc": 138.00,
-      "mrp": 158.00
+      "ptr": 115,
+      "ptc": 138,
+      "mrp": 158
     },
     {
       "id": "m14",
@@ -250,9 +268,9 @@
       "expiryDate": "2028-03",
       "qty": 22,
       "status": "In Stock",
-      "ptr": 98.00,
-      "ptc": 118.00,
-      "mrp": 135.00
+      "ptr": 98,
+      "ptc": 118,
+      "mrp": 135
     },
     {
       "id": "m15",
@@ -268,9 +286,9 @@
       "expiryDate": "2028-12",
       "qty": 14,
       "status": "In Stock",
-      "ptr": 145.00,
-      "ptc": 175.00,
-      "mrp": 200.00
+      "ptr": 145,
+      "ptc": 175,
+      "mrp": 200
     },
     {
       "id": "m16",
@@ -286,9 +304,9 @@
       "expiryDate": "2028-04",
       "qty": 20,
       "status": "In Stock",
-      "ptr": 48.00,
-      "ptc": 56.00,
-      "mrp": 64.00
+      "ptr": 48,
+      "ptc": 56,
+      "mrp": 64
     },
     {
       "id": "m17",
@@ -304,9 +322,9 @@
       "expiryDate": "2027-06",
       "qty": 0,
       "status": "Out of Stock",
-      "ptr": 290.00,
-      "ptc": 345.00,
-      "mrp": 385.00
+      "ptr": 290,
+      "ptc": 345,
+      "mrp": 385
     },
     {
       "id": "m18",
@@ -322,9 +340,9 @@
       "expiryDate": "2028-03",
       "qty": 24,
       "status": "In Stock",
-      "ptr": 38.00,
-      "ptc": 46.00,
-      "mrp": 53.00
+      "ptr": 38,
+      "ptc": 46,
+      "mrp": 53
     },
     {
       "id": "m19",
@@ -340,9 +358,9 @@
       "expiryDate": "2028-02",
       "qty": 15,
       "status": "In Stock",
-      "ptr": 88.00,
-      "ptc": 104.00,
-      "mrp": 118.00
+      "ptr": 88,
+      "ptc": 104,
+      "mrp": 118
     },
     {
       "id": "m20",
@@ -358,9 +376,9 @@
       "expiryDate": "2028-04",
       "qty": 22,
       "status": "In Stock",
-      "ptr": 42.00,
-      "ptc": 50.00,
-      "mrp": 56.00
+      "ptr": 42,
+      "ptc": 50,
+      "mrp": 56
     },
     {
       "id": "m21",
@@ -376,9 +394,9 @@
       "expiryDate": "2028-04",
       "qty": 18,
       "status": "In Stock",
-      "ptr": 108.00,
-      "ptc": 130.00,
-      "mrp": 148.00
+      "ptr": 108,
+      "ptc": 130,
+      "mrp": 148
     },
     {
       "id": "m22",
@@ -394,9 +412,9 @@
       "expiryDate": "2027-02",
       "qty": 14,
       "status": "In Stock",
-      "ptr": 24.00,
-      "ptc": 29.00,
-      "mrp": 32.00
+      "ptr": 24,
+      "ptc": 29,
+      "mrp": 32
     },
     {
       "id": "m23",
@@ -412,9 +430,9 @@
       "expiryDate": "2027-12",
       "qty": 0,
       "status": "Out of Stock",
-      "ptr": 64.00,
-      "ptc": 78.00,
-      "mrp": 88.00
+      "ptr": 64,
+      "ptc": 78,
+      "mrp": 88
     },
     {
       "id": "m24",
@@ -430,9 +448,9 @@
       "expiryDate": "2028-05",
       "qty": 80,
       "status": "In Stock",
-      "ptr": 16.50,
-      "ptc": 20.00,
-      "mrp": 22.00
+      "ptr": 16.5,
+      "ptc": 20,
+      "mrp": 22
     },
     {
       "id": "m25",
@@ -448,9 +466,10 @@
       "expiryDate": "2029-06",
       "qty": 30,
       "status": "In Stock",
-      "ptr": 112.00,
-      "ptc": 132.00,
-      "mrp": 145.00
+      "ptr": 112,
+      "ptc": 132,
+      "mrp": 145
     }
-  ]
+  ],
+  "savedAt": 1798708164467
 }

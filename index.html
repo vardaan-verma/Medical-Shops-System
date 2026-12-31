@@ -123,72 +123,57 @@
 </head>
 <body class="bg-surface-subtle text-on-surface min-h-screen flex flex-col">
 
-  <!-- TOP STATUTORY ALERT BAR -->
-  <div class="bg-tertiary text-on-tertiary border-b border-outline-subtle">
-    <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
-      <div class="flex items-center gap-gutter-sm">
-        <span class="material-symbols-outlined text-caduceus-green text-title-md" aria-hidden="true">verified_user</span>
-        <span data-i18n="top_alert" class="font-label text-label-sm">
-          UP FSDA Statutory Compliance Portal — Circular Ref: FSDA/OC/2026-27/3208 (Effective 1 Nov 2026)
-        </span>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-gutter-md">
-        <div class="hidden lg:flex items-center gap-gutter-xs text-surface-mint">
-          <span class="material-symbols-outlined text-body-md text-caduceus-green" aria-hidden="true">qr_code_2</span>
-          <span data-i18n="qr_notice" class="font-label text-label-sm">
-            Counter QR Verified • No Online Sales / Public Disclosure Only
-          </span>
-        </div>
-
-        <button id="lang-toggle-btn" type="button" onclick="toggleLanguage()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary border border-caduceus-green hover:bg-brand-teal transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-body-md" aria-hidden="true">translate</span>
-          <span id="lang-label-en" class="font-label text-label-sm underline">English</span>
-          <span class="font-label text-label-sm">|</span>
-          <span id="lang-label-hi" class="font-label text-label-sm opacity-80">हिंदी</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- GLOBAL BRAND & NAVIGATION HEADER -->
-  <header class="bg-surface border-b border-outline-subtle sticky top-0 z-30 shadow-sm">
-    <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-md flex flex-col gap-gutter-md">
-      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
-        <div class="flex items-center gap-gutter-md">
-          <div class="w-12 h-12 rounded-md bg-primary-container border border-brand-teal flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-primary text-headline-lg" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">local_pharmacy</span>
+  <header class="bg-surface/95 backdrop-blur-md border-b border-outline-subtle sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-md flex flex-col gap-gutter-sm md:gap-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm md:gap-gutter-md min-w-0">
+          <div class="w-11 h-11 md:w-12 md:h-12 rounded-md bg-primary-container border border-brand-teal flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-primary text-headline-md md:text-headline-lg" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">local_pharmacy</span>
           </div>
-          <div>
-            <h1 id="header-store-name" class="font-headline text-title-lg text-on-surface tracking-tight">
+          <div class="min-w-0">
+            <h1 id="header-store-name" class="font-headline text-title-md md:text-title-lg text-on-surface tracking-tight truncate">
               SHREE GANESH MEDICAL STORE
             </h1>
-            <p id="header-store-subtitle" class="font-body text-body-sm text-on-surface-muted">
+            <p id="header-store-subtitle" class="font-body text-body-sm text-on-surface-muted truncate">
               Retail Chemists &amp; Druggists • Hazratganj, Lucknow | Estd. 1998
             </p>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-gutter-md">
-          <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-success-container border border-caduceus-green">
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <div class="hidden sm:inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-success-container border border-caduceus-green">
             <span role="status" aria-label="Verified Active" class="inline-block w-2.5 h-2.5 rounded-full bg-caduceus-green animate-pulse"></span>
             <span class="material-symbols-outlined text-on-success-container text-body-md" aria-hidden="true">check_circle</span>
             <span data-i18n="fsda_badge" class="font-label text-label-md text-on-success-container">
               FSDA Compliant Portal
             </span>
           </div>
-          <div class="flex items-center gap-gutter-xs text-on-surface-muted">
+          <div class="hidden lg:flex items-center gap-gutter-xs text-on-surface-muted">
             <span class="material-symbols-outlined text-body-md text-brand-teal" aria-hidden="true">schedule</span>
             <span id="header-last-update" class="font-body text-body-sm tabular-nums">
               Last Stock Update: Today, 10:30 AM IST
             </span>
           </div>
+          <!-- Mobile Collapsible Menu Button -->
+          <button
+            id="mobile-nav-toggle"
+            type="button"
+            onclick="toggleMobileNav()"
+            aria-expanded="false"
+            aria-controls="primary-nav"
+            aria-label="Toggle navigation menu"
+            class="md:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-DEFAULT border border-outline bg-surface-subtle text-on-surface hover:bg-primary-container hover:text-primary transition-colors"
+          >
+            <span id="mobile-nav-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+            <span class="font-label text-label-md">Menu</span>
+          </button>
         </div>
       </div>
 
-      <!-- Primary Navigation Tabs -->
-      <nav aria-label="Primary Portal Navigation" class="border-t border-outline-subtle pt-gutter-sm">
-        <div role="tablist" class="flex flex-wrap items-center gap-gutter-xs">
+      <!-- Primary Navigation Tabs (Collapsible on Mobile, Horizontal on Desktop) -->
+      <nav id="primary-nav" aria-label="Primary Portal Navigation" class="hidden md:block border-t border-outline-subtle pt-gutter-sm">
+        <div role="tablist" class="flex flex-col md:flex-row md:flex-wrap items-stretch md:items-center gap-gutter-xs">
           <button role="tab" id="nav-tab-home" aria-selected="true" aria-controls="panel-home" onclick="switchTab('home')" class="nav-tab-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-primary text-on-primary transition-colors duration-state-change">
             <span class="material-symbols-outlined text-body-lg" aria-hidden="true">home_health</span>
             <span data-i18n="nav_home" class="font-label text-label-lg">Home &amp; Compliance</span>
@@ -228,10 +213,11 @@
 
     <!-- PAGE 1: COMPLIANCE HUB & PUBLIC HOME DASHBOARD -->
     <section id="panel-home" role="tabpanel" aria-labelledby="nav-tab-home" class="flex flex-col gap-gutter-xl">
-      <div class="relative rounded-lg overflow-hidden border border-outline-subtle shadow-md min-h-80 flex items-end md:items-center">
-        <img src="images/image_1.png" alt="Shree Ganesh Medical Store clean clinical interior" class="absolute inset-0 w-full h-full object-cover" />
-        <div class="relative z-10 w-full p-gutter-lg md:p-gutter-xl">
-          <div class="max-w-2xl bg-surface/95 backdrop-blur-md border border-outline-subtle rounded-lg p-gutter-lg md:p-gutter-xl shadow-md flex flex-col gap-gutter-md">
+      <div class="relative rounded-xl overflow-hidden border border-outline-subtle shadow-lg min-h-80 md:min-h-[380px] flex items-end md:items-center">
+        <img src="images/store_hero.jpg" alt="Shree Ganesh Medical Store clean clinical interior" class="absolute inset-0 w-full h-full object-cover object-center" />
+        <div class="absolute inset-0 bg-gradient-to-r from-tertiary/45 via-tertiary/15 to-transparent pointer-events-none"></div>
+        <div class="relative z-10 w-full p-gutter-md md:p-gutter-xl">
+          <div class="max-w-xl bg-surface/92 backdrop-blur-md border border-outline-subtle rounded-lg p-gutter-lg md:p-gutter-xl shadow-lg flex flex-col gap-gutter-md">
             <div class="inline-flex items-center gap-gutter-xs self-start px-gutter-md py-gutter-xs rounded-full bg-primary-container text-on-primary-container border border-brand-teal">
               <span class="material-symbols-outlined text-body-md" aria-hidden="true">verified</span>
               <span data-i18n="hero_pill" class="font-label text-label-md">UP FSDA Tier 1 Public Transparency Portal</span>
@@ -427,7 +413,7 @@
       <article class="bg-surface border border-outline-subtle rounded-lg shadow-md p-gutter-lg md:p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
         <div class="lg:col-span-4 flex flex-col items-center gap-gutter-md">
           <div class="relative w-full max-w-xs aspect-[3/4] rounded-lg overflow-hidden border-2 border-brand-teal shadow-sm bg-surface-mint">
-            <img id="pharm-photo" src="images/image_2.png" alt="Registered Pharmacist in clinical coat" class="w-full h-full object-cover" />
+            <img id="pharm-photo" src="images/pharmacist.jpg" alt="Registered Pharmacist in clinical coat" class="w-full h-full object-cover" />
             <div class="absolute bottom-gutter-md left-gutter-md right-gutter-md bg-surface/95 backdrop-blur-md border border-caduceus-green rounded-DEFAULT px-gutter-md py-gutter-sm flex items-center justify-center gap-gutter-xs shadow-sm">
               <span class="material-symbols-outlined text-success text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">verified</span>
               <span class="font-label text-label-md text-on-success-container">Registered Pharmacist (R.Ph.)</span>

@@ -159,25 +159,31 @@
   </div>
 
   <!-- HEADER & MAIN ADMIN TABS -->
-  <header class="bg-surface border-b border-outline-subtle sticky top-0 z-30 shadow-sm">
-    <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-md flex flex-col gap-gutter-md">
-      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
-        <div class="flex items-center gap-gutter-md">
-          <div class="w-12 h-12 rounded-md bg-primary-container border border-brand-teal flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-primary text-3xl" style="font-variation-settings:'FILL' 1;">local_pharmacy</span>
+  <header class="bg-surface/95 backdrop-blur-md border-b border-outline-subtle sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-md flex flex-col gap-gutter-sm md:gap-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm md:gap-gutter-md min-w-0">
+          <div class="w-11 h-11 md:w-12 md:h-12 rounded-md bg-primary-container border border-brand-teal flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-primary text-2xl md:text-3xl" style="font-variation-settings:'FILL' 1;">local_pharmacy</span>
           </div>
-          <div>
-            <h1 class="font-headline text-lg font-bold text-on-surface">Store Owner Stock &amp; Compliance Console</h1>
-            <p class="text-xs text-on-surface-muted">Add Stock, Create New Medicines, Record Daily Consumption &amp; Sync Public View</p>
+          <div class="min-w-0">
+            <h1 class="font-headline text-base md:text-lg font-bold text-on-surface truncate">Store Owner Stock &amp; Compliance Console</h1>
+            <p class="text-xs text-on-surface-muted truncate">Add Stock, Create New Medicines &amp; Record Daily Consumption</p>
           </div>
         </div>
-        <div class="bg-surface-mint border border-caduceus-green rounded-DEFAULT px-gutter-md py-gutter-xs text-xs font-semibold text-on-success-container">
-          <span id="stock-sync-status">Last Updated: <strong id="adminLastUpdated">—</strong></span>
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="hidden sm:block bg-surface-mint border border-caduceus-green rounded-DEFAULT px-gutter-md py-gutter-xs text-xs font-semibold text-on-success-container">
+            <span id="stock-sync-status">Last Updated: <strong id="adminLastUpdated">—</strong></span>
+          </div>
+          <button id="admin-mobile-nav-toggle" type="button" onclick="toggleAdminMobileNav()" aria-expanded="false" aria-controls="admin-primary-nav" class="md:hidden inline-flex items-center gap-1 px-3 py-2 rounded-DEFAULT border border-outline bg-surface-subtle text-on-surface hover:bg-primary-container">
+            <span id="admin-mobile-nav-icon" class="material-symbols-outlined text-lg">menu</span>
+            <span class="text-xs font-semibold">Menu</span>
+          </button>
         </div>
       </div>
 
-      <nav class="border-t border-outline-subtle pt-gutter-sm">
-        <div class="flex flex-wrap items-center gap-gutter-xs" role="tablist">
+      <nav id="admin-primary-nav" class="hidden md:block border-t border-outline-subtle pt-gutter-sm">
+        <div class="flex flex-col md:flex-row md:flex-wrap items-stretch md:items-center gap-gutter-xs" role="tablist">
           <button type="button" class="tab-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-DEFAULT text-sm font-semibold bg-primary text-on-primary" onclick="switchAdminTab('update-stock', this)">
             <span class="material-symbols-outlined text-lg">edit_note</span>
             <span>1. Update Stock &amp; Daily Consumption</span>
@@ -198,8 +204,9 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md md:px-gutter-lg py-gutter-xl rx-watermark flex flex-col gap-gutter-xl">
 
     <!-- HERO BANNER -->
-    <div class="relative rounded-lg overflow-hidden border border-outline-subtle shadow-md min-h-48 flex items-center">
-      <img src="images/image_1.png" alt="Pharmacy interior" class="absolute inset-0 w-full h-full object-cover" />
+    <div class="relative rounded-xl overflow-hidden border border-outline-subtle shadow-lg min-h-48 flex items-center">
+      <img src="images/store_hero.jpg" alt="Shree Ganesh Medical Store interior" class="absolute inset-0 w-full h-full object-cover" />
+      <div class="absolute inset-0 bg-gradient-to-r from-tertiary/45 via-tertiary/15 to-transparent pointer-events-none"></div>
       <div class="relative z-10 w-full p-gutter-lg">
         <div class="max-w-2xl bg-surface/95 backdrop-blur-md border border-outline-subtle rounded-lg p-gutter-lg shadow-md flex flex-col gap-gutter-sm">
           <span class="inline-flex items-center gap-1 self-start px-3 py-1 rounded-full bg-primary-container text-on-primary-container border border-brand-teal text-xs font-semibold">
