@@ -1,5 +1,5 @@
 {
-  "lastUpdatedIST": "31 Dec 2026, 02:39 pm IST",
+  "lastUpdatedIST": "31 Dec 2026, 02:42 pm IST",
   "nextUpdateDue": "07 Jan 2027",
   "medicines": [
     {
@@ -14,7 +14,7 @@
       "batchNo": "BTH-2026-NEW",
       "mfgDate": "2026-12",
       "expiryDate": "2028-11",
-      "qty": 20,
+      "qty": 38,
       "status": "In Stock",
       "ptr": 39,
       "ptc": 45,
@@ -471,5 +471,5 @@
       "mrp": 145
     }
   ],
-  "savedAt": 1798708164467
+  "savedAt": 1798708359840
 }

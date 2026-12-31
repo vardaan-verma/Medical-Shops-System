@@ -259,7 +259,7 @@ function toggleAddStockSelection(id) {
       mfgDate: med.mfgDate || '2026-10',
       expDate: med.expiryDate || '2028-10',
       price: med.mrp || 50,
-      qty: 20
+      qty: Number(med.qty) || 0
     });
   }
   renderAddStockTab();
@@ -464,9 +464,14 @@ function renderAddStockForms() {
     cards.push(`
       <div class="bg-surface-subtle border border-outline-subtle rounded-md p-gutter-md flex flex-col gap-gutter-md">
         <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-outline-subtle pb-gutter-sm">
-          <div class="flex flex-col">
+          <div class="flex flex-col gap-0.5">
             <span class="font-headline text-title-md text-on-surface">${med.brandName || med.name}</span>
-            <span class="font-body text-body-sm text-on-surface-muted">${med.category} • Current Stock: ${med.qty ?? 0} units</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-body text-body-sm text-on-surface-muted">${med.category}</span>
+              <span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums">
+                Current Stock: ${med.qty ?? 0} units
+              </span>
+            </div>
           </div>
           <button type="button" onclick="toggleAddStockSelection('${med.id}')" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-DEFAULT text-error hover:bg-error-container">
             <span class="material-symbols-outlined text-body-lg">close</span>
@@ -493,8 +498,8 @@ function renderAddStockForms() {
               <input type="number" min="1" step="0.01" value="${draft.price}" oninput="updateAddStockField('${med.id}', 'price', this.value)" class="w-full px-gutter-sm py-gutter-xs bg-surface border border-outline rounded-DEFAULT text-body-sm" />
             </div>
             <div class="flex flex-col gap-gutter-xs">
-              <label class="font-label text-label-sm text-on-surface-muted">Add Qty</label>
-              <input type="number" min="1" value="${draft.qty}" oninput="updateAddStockField('${med.id}', 'qty', this.value)" class="w-full px-gutter-sm py-gutter-xs bg-surface border border-outline rounded-DEFAULT text-body-sm" />
+              <label class="font-label text-label-sm text-primary font-semibold">Total Present Qty</label>
+              <input type="number" min="0" value="${draft.qty}" oninput="updateAddStockField('${med.id}', 'qty', this.value)" class="w-full px-gutter-sm py-gutter-xs bg-surface border-2 border-brand-teal rounded-DEFAULT text-body-sm font-bold tabular-nums" />
             </div>
           </div>
         </div>
@@ -507,14 +512,12 @@ function submitDynamicAddStock() {
   if (addStockDrafts.size === 0) return;
   let updatedCount = 0;
   let newCreatedCount = 0;
-  let totalUnitsAdded = 0;
 
   addStockDrafts.forEach((draft, id) => {
-    if (draft.qty <= 0) return;
-
     if (draft.isNew) {
       const bName = (draft.brandName || '').trim();
       if (!bName) return;
+      const initQty = Math.max(0, Number(draft.qty) || 0);
       const newMed = {
         id: 'm_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
         rx: Boolean(draft.rx),
@@ -527,8 +530,8 @@ function submitDynamicAddStock() {
         batchNo: (draft.batchNo || '').trim() || 'BTH-2026-NEW',
         mfgDate: draft.mfgDate || '2026-12',
         expiryDate: draft.expDate || '2028-11',
-        qty: draft.qty,
-        status: computeStatus(draft.qty),
+        qty: initQty,
+        status: computeStatus(initQty),
         ptr: Number((draft.price * 0.78).toFixed(2)),
         ptc: Number((draft.price * 0.90).toFixed(2)),
         mrp: draft.price || 50
@@ -536,20 +539,18 @@ function submitDynamicAddStock() {
       adminStock.medicines.unshift(newMed);
       newCreatedCount++;
       updatedCount++;
-      totalUnitsAdded += draft.qty;
       return;
     }
 
     const med = (adminStock.medicines || []).find(m => m.id === id);
     if (!med) return;
-    med.qty = (Number(med.qty) || 0) + draft.qty;
+    med.qty = Math.max(0, Number(draft.qty) || 0);
     med.batchNo = (draft.batchNo || '').trim() || med.batchNo;
     med.mfgDate = draft.mfgDate || med.mfgDate;
     med.expiryDate = draft.expDate || med.expiryDate;
     if (draft.price > 0) med.mrp = draft.price;
     med.status = computeStatus(med.qty);
     updatedCount++;
-    totalUnitsAdded += draft.qty;
   });
 
   if (updatedCount === 0) return;
@@ -559,7 +560,7 @@ function submitDynamicAddStock() {
 
   const feedbackEl = document.getElementById('add-stock-feedback');
   if (feedbackEl) {
-    feedbackEl.textContent = `Inventory updated: +${totalUnitsAdded} units added across ${updatedCount} medicine${updatedCount > 1 ? 's' : ''}${newCreatedCount > 0 ? ` (${newCreatedCount} new medicine created)` : ''}.`;
+    feedbackEl.textContent = `Stock updated for ${updatedCount} medicine${updatedCount > 1 ? 's' : ''}${newCreatedCount > 0 ? ` (${newCreatedCount} new medicine created)` : ''}.`;
     feedbackEl.hidden = false;
   }
   showToast('Stock updated & synced to public View Stock!');

@@ -141,23 +141,6 @@
   <!-- AUTHENTICATED ADMIN SHELL -->
   <div id="admin-app-shell" hidden class="min-h-screen flex flex-col">
 
-  <!-- TOP STATUTORY BAR -->
-  <div class="bg-tertiary text-on-tertiary border-b border-outline-subtle">
-    <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
-      <div class="flex items-center gap-gutter-sm">
-        <span class="material-symbols-outlined text-caduceus-green text-base" aria-hidden="true">admin_panel_settings</span>
-        <span class="font-label text-xs font-semibold">Store Owner Console (Admin Mode) — UP FSDA Circular FSDA/OC/2026-27/3208</span>
-      </div>
-      <div class="flex items-center gap-gutter-sm">
-        <button type="button" onclick="resetDemoData()" class="px-3 py-1 rounded-full bg-surface/10 text-xs font-semibold hover:bg-surface/20">Reset Demo</button>
-        <button type="button" onclick="adminLogout()" class="px-3 py-1 rounded-full bg-error text-on-error text-xs font-semibold hover:opacity-90">Logout</button>
-        <a href="index.html" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary text-on-primary text-xs font-semibold border border-caduceus-green hover:bg-brand-teal">
-          View Public Portal &rarr;
-        </a>
-      </div>
-    </div>
-  </div>
-
   <!-- HEADER & MAIN ADMIN TABS -->
   <header class="bg-surface/95 backdrop-blur-md border-b border-outline-subtle sticky top-0 z-30 shadow-sm">
     <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-md flex flex-col gap-gutter-sm md:gap-gutter-md">
@@ -167,15 +150,23 @@
             <span class="material-symbols-outlined text-primary text-2xl md:text-3xl" style="font-variation-settings:'FILL' 1;">local_pharmacy</span>
           </div>
           <div class="min-w-0">
-            <h1 class="font-headline text-base md:text-lg font-bold text-on-surface truncate">Store Owner Stock &amp; Compliance Console</h1>
-            <p class="text-xs text-on-surface-muted truncate">Add Stock, Create New Medicines &amp; Record Daily Consumption</p>
+            <h1 class="font-headline text-base md:text-lg font-bold text-on-surface truncate">SHREE GANESH MEDICAL STORE</h1>
+            <p class="text-xs text-on-surface-muted truncate">Stock Management &amp; Daily Sales Portal</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <div class="hidden sm:block bg-surface-mint border border-caduceus-green rounded-DEFAULT px-gutter-md py-gutter-xs text-xs font-semibold text-on-success-container">
+          <div class="hidden lg:block bg-surface-mint border border-caduceus-green rounded-DEFAULT px-gutter-md py-gutter-xs text-xs font-semibold text-on-success-container">
             <span id="stock-sync-status">Last Updated: <strong id="adminLastUpdated">—</strong></span>
           </div>
-          <button id="admin-mobile-nav-toggle" type="button" onclick="toggleAdminMobileNav()" aria-expanded="false" aria-controls="admin-primary-nav" class="md:hidden inline-flex items-center gap-1 px-3 py-2 rounded-DEFAULT border border-outline bg-surface-subtle text-on-surface hover:bg-primary-container">
+          <button type="button" onclick="resetDemoData()" class="hidden sm:inline-flex px-3 py-1.5 rounded-DEFAULT border border-outline bg-surface-subtle text-xs font-semibold text-on-surface-muted hover:bg-surface">Reset</button>
+          <button type="button" onclick="adminLogout()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-DEFAULT bg-error-container text-error border border-error/30 text-xs font-semibold hover:bg-error hover:text-on-error transition-colors">
+            <span class="material-symbols-outlined text-sm">logout</span>
+            <span>Logout</span>
+          </button>
+          <a href="index.html" class="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-DEFAULT bg-primary text-on-primary text-xs font-semibold hover:bg-brand-teal">
+            Public View &rarr;
+          </a>
+          <button id="admin-mobile-nav-toggle" type="button" onclick="toggleAdminMobileNav()" aria-expanded="false" aria-controls="admin-primary-nav" class="md:hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-DEFAULT border border-outline bg-surface-subtle text-on-surface hover:bg-primary-container">
             <span id="admin-mobile-nav-icon" class="material-symbols-outlined text-lg">menu</span>
             <span class="text-xs font-semibold">Menu</span>
           </button>
@@ -196,6 +187,10 @@
             <span class="material-symbols-outlined text-lg">tune</span>
             <span>3. Store &amp; Licence Settings</span>
           </button>
+          <a href="index.html" class="md:hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-DEFAULT text-sm font-semibold text-primary hover:bg-primary-container">
+            <span class="material-symbols-outlined text-lg">open_in_new</span>
+            <span>Open Public Portal</span>
+          </a>
         </div>
       </nav>
     </div>
@@ -211,11 +206,11 @@
         <div class="max-w-2xl bg-surface/95 backdrop-blur-md border border-outline-subtle rounded-lg p-gutter-lg shadow-md flex flex-col gap-gutter-sm">
           <span class="inline-flex items-center gap-1 self-start px-3 py-1 rounded-full bg-primary-container text-on-primary-container border border-brand-teal text-xs font-semibold">
             <span class="material-symbols-outlined text-sm">sync</span>
-            Owner Command Center
+            Live Inventory Sync
           </span>
-          <h2 class="font-headline text-2xl font-bold text-on-surface">Manage Stock Intake, New Medicines &amp; Daily Sales</h2>
+          <h2 class="font-headline text-2xl font-bold text-on-surface">Manage Stock Levels, New Medicines &amp; Daily Sales</h2>
           <p class="text-sm text-on-surface-muted">
-            Add new stock batches, create entries for newly arrived medicines, and log daily consumption—all updates sync live to the public <strong>View Stock</strong> page.
+            Set exact present quantities, add newly arrived medicines, and log daily sales—all updates sync live to the public <strong>View Stock</strong> page.
           </p>
           <div class="flex flex-wrap gap-3 pt-1">
             <button type="button" onclick="confirmNoChange()" class="inline-flex items-center gap-1.5 px-4 py-2 bg-primary text-on-primary rounded-DEFAULT text-sm font-semibold hover:bg-brand-teal">
@@ -232,38 +227,50 @@
 
     <!-- KPI ROW -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
-      <article class="bg-surface border border-outline-subtle rounded-md shadow-sm p-gutter-lg">
-        <span class="text-xs font-semibold text-on-surface-muted uppercase">Total Medicines</span>
-        <div class="text-2xl font-bold text-on-surface mt-1 tabular-nums" id="kpiTotal">0</div>
+      <article class="bg-surface border border-outline-subtle rounded-md shadow-sm p-gutter-lg flex items-start justify-between">
+        <div>
+          <span class="text-xs font-semibold text-on-surface-muted uppercase">Total Medicines</span>
+          <div class="text-2xl font-bold text-on-surface mt-1 tabular-nums" id="kpiTotal">0</div>
+        </div>
+        <span class="material-symbols-outlined text-primary text-2xl bg-primary-container p-2 rounded-md">medication</span>
       </article>
-      <article class="bg-surface border border-outline-subtle rounded-md shadow-sm p-gutter-lg">
-        <span class="text-xs font-semibold text-on-surface-muted uppercase">Low / Out of Stock</span>
-        <div class="text-2xl font-bold text-warning mt-1 tabular-nums" id="kpiLowOut">0</div>
+      <article class="bg-surface border border-outline-subtle rounded-md shadow-sm p-gutter-lg flex items-start justify-between">
+        <div>
+          <span class="text-xs font-semibold text-on-surface-muted uppercase">Low / Out of Stock</span>
+          <div class="text-2xl font-bold text-warning mt-1 tabular-nums" id="kpiLowOut">0</div>
+        </div>
+        <span class="material-symbols-outlined text-warning text-2xl bg-warning-container p-2 rounded-md">warning</span>
       </article>
-      <article class="bg-surface border border-outline-subtle rounded-md shadow-sm p-gutter-lg">
-        <span class="text-xs font-semibold text-on-surface-muted uppercase">Near Expiry (&le;90d)</span>
-        <div class="text-2xl font-bold text-error mt-1 tabular-nums" id="kpiExpiry">0</div>
+      <article class="bg-surface border border-outline-subtle rounded-md shadow-sm p-gutter-lg flex items-start justify-between">
+        <div>
+          <span class="text-xs font-semibold text-on-surface-muted uppercase">Near Expiry (&le;90d)</span>
+          <div class="text-2xl font-bold text-error mt-1 tabular-nums" id="kpiExpiry">0</div>
+        </div>
+        <span class="material-symbols-outlined text-error text-2xl bg-error-container p-2 rounded-md">event_busy</span>
       </article>
-      <article class="bg-surface border border-outline-subtle rounded-md shadow-sm p-gutter-lg">
-        <span class="text-xs font-semibold text-on-surface-muted uppercase">Today's Submitted Sales</span>
-        <div class="text-2xl font-bold text-primary mt-1 tabular-nums" id="kpiSales">₹0.00</div>
+      <article class="bg-surface border border-outline-subtle rounded-md shadow-sm p-gutter-lg flex items-start justify-between">
+        <div>
+          <span class="text-xs font-semibold text-on-surface-muted uppercase">Today's Submitted Sales</span>
+          <div class="text-2xl font-bold text-primary mt-1 tabular-nums" id="kpiSales">₹0.00</div>
+        </div>
+        <span class="material-symbols-outlined text-success text-2xl bg-success-container p-2 rounded-md">payments</span>
       </article>
     </div>
 
     <!-- =================================================================== -->
-    <!-- ADMIN TAB 1: UPDATE STOCK (ADD STOCK + DAILY CONSUMPTION)           -->
+    <!-- ADMIN TAB 1: UPDATE STOCK & DAILY CONSUMPTION                       -->
     <!-- =================================================================== -->
     <div id="tab-update-stock" class="tab-panel active">
-      <!-- Two Distinct Sub-Tabs: Add Stock | Daily Consumption -->
+      <!-- Two Distinct Sub-Tabs: Update Stock | Daily Consumption -->
       <div class="bg-surface border border-outline-subtle rounded-md shadow-sm p-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
         <div>
           <h2 class="font-headline text-headline-md text-on-surface">Update Stock &amp; Daily Consumption</h2>
-          <p class="font-body text-body-sm text-on-surface-muted">Switch between Add Stock intake (including creating new medicines) and Daily Consumption tally.</p>
+          <p class="font-body text-body-sm text-on-surface-muted">Use <strong>Update Stock</strong> to set total stock levels (add or reduce) &amp; create new medicines, or <strong>Daily Consumption</strong> to deduct items sold today.</p>
         </div>
         <div class="inline-flex flex-wrap p-gutter-xs bg-surface-subtle border border-outline-subtle rounded-md gap-gutter-xs" role="tablist">
           <button id="subtab-add-stock" type="button" role="tab" aria-selected="true" onclick="switchStockSubtab('add')" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-DEFAULT bg-primary text-on-primary shadow-sm transition-colors">
-            <span class="material-symbols-outlined text-title-md">add_box</span>
-            <span class="font-label text-label-lg">Add Stock</span>
+            <span class="material-symbols-outlined text-title-md">edit_square</span>
+            <span class="font-label text-label-lg">Update Stock</span>
           </button>
           <button id="subtab-consumption" type="button" role="tab" aria-selected="false" onclick="switchStockSubtab('consumption')" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-DEFAULT text-on-surface-muted hover:text-on-surface transition-colors">
             <span class="material-symbols-outlined text-title-md">point_of_sale</span>
