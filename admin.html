@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Store Owner Admin (Demo) — UP FSDA Pharmacy Compliance Portal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'brand-teal': '#0D9488',
+            'brand-blue-teal': '#0284C7',
+            'caduceus-green': '#10B981',
+            'brand-amber': '#D97706',
+            'primary': '#006A61',
+            'on-primary': '#FFFFFF',
+            'primary-container': '#E6F4F0',
+            'on-primary-container': '#003732',
+            'secondary': '#006398',
+            'secondary-container': '#E7F2FF',
+            'on-secondary-container': '#003351',
+            'tertiary': '#0F172A',
+            'on-tertiary': '#FFFFFF',
+            'surface': '#FFFFFF',
+            'on-surface': '#0F172A',
+            'surface-subtle': '#F8FAFC',
+            'surface-mint': '#F0FDF4',
+            'on-surface-muted': '#475569',
+            'outline': '#CBD5E1',
+            'outline-subtle': '#E2E8F0',
+            'success': '#047857',
+            'success-container': '#ECFDF5',
+            'on-success-container': '#065F46',
+            'warning': '#B45309',
+            'warning-container': '#FFFBEB',
+            'on-warning-container': '#92400E',
+            'error': '#DC2626',
+            'error-container': '#FEF2F2',
+            'on-error-container': '#991B1B',
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+          },
+          fontFamily: {
+            'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'label': ['"Inter"', 'sans-serif'],
+          },
+          fontSize: {
+            'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+            'title-lg': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+            'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+            'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '14px', fontWeight: '600' }],
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      overflow: hidden; white-space: nowrap; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .rx-watermark {
+      background-image: radial-gradient(circle at 1px 1px, rgba(13, 148, 136, 0.08) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: flex; flex-direction: column; gap: 24px; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0F172A; color: #fff;
+      padding: 12px 18px; border-radius: 8px; font-size: 0.88rem; font-weight: 600;
+      display: none; z-index: 200; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.2);
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body class="bg-surface-subtle text-on-surface min-h-screen flex flex-col font-body">
+
+  <!-- ADMIN LOGIN GATE -->
+  <div id="admin-login-screen" class="min-h-screen flex items-center justify-center p-gutter-md rx-watermark">
+    <div class="bg-surface border border-outline-subtle rounded-lg shadow-md max-w-md w-full p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex flex-col items-center text-center gap-gutter-sm">
+        <div class="w-14 h-14 rounded-md bg-primary-container border border-brand-teal flex items-center justify-center">
+          <span class="material-symbols-outlined text-primary text-3xl" style="font-variation-settings:'FILL' 1;">admin_panel_settings</span>
+        </div>
+        <h1 class="font-headline text-headline-md text-on-surface">Store Owner &amp; Admin Login</h1>
+        <p class="font-body text-body-sm text-on-surface-muted">
+          Authorized access only for updating stock, expiry dates, and daily consumption.
+        </p>
+      </div>
+
+      <form id="adminLoginForm" class="flex flex-col gap-gutter-md">
+        <div>
+          <label for="loginUserId" class="block font-label text-label-md text-on-surface-muted mb-1">User ID</label>
+          <input id="loginUserId" type="text" required autocomplete="username" placeholder="Enter User ID" class="w-full rounded-DEFAULT border-outline text-sm" />
+        </div>
+        <div>
+          <label for="loginPassword" class="block font-label text-label-md text-on-surface-muted mb-1">Password</label>
+          <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Enter Password" class="w-full rounded-DEFAULT border-outline text-sm" />
+        </div>
+        <p id="loginErrorMsg" hidden class="font-body text-body-sm text-error bg-error-container border border-error px-3 py-2 rounded-DEFAULT">
+          Invalid User ID or Password. Please try again.
+        </p>
+        <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg hover:bg-brand-teal transition-colors">
+          <span class="material-symbols-outlined text-title-md">login</span>
+          <span>Sign In to Admin Console</span>
+        </button>
+      </form>
+
+      <div class="text-center border-t border-outline-subtle pt-gutter-md">
+        <a href="index.html" class="font-label text-label-md text-primary hover:underline">&larr; Back to Public Transparency Portal</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTHENTICATED ADMIN SHELL -->
+  <div id="admin-app-shell" hidden class="min-h-screen flex flex-col">
+
+  <!-- TOP STATUTORY BAR -->
+  <div class="bg-tertiary text-on-tertiary border-b border-outline-subtle">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-caduceus-green text-base" aria-hidden="true">admin_panel_settings</span>
+        <span class="font-label text-xs font-semibold">Store Owner Console (Admin Mode) — UP FSDA Circular FSDA/OC/2026-27/3208</span>
+      </div>
+      <div class="flex items-center gap-gutter-sm">
+        <button type="button" onclick="resetDemoData()" class="px-3 py-1 rounded-full bg-surface/10 text-xs font-semibold hover:bg-surface/20">Reset Demo</button>
+        <button type="button" onclick="adminLogout()" class="px-3 py-1 rounded-full bg-error text-on-error text-xs font-semibold hover:opacity-90">Logout</button>
+        <a href="index.html" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary text-on-primary text-xs font-semibold border border-caduceus-green hover:bg-brand-teal">
+          View Public Portal &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER & MAIN ADMIN TABS -->
+  <header class="bg-surface border-b border-outline-subtle sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-md flex flex-col gap-gutter-md">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-12 h-12 rounded-md bg-primary-container border border-brand-teal flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-primary text-3xl" style="font-variation-settings:'FILL' 1;">local_pharmacy</span>
+          </div>
+          <div>
+            <h1 class="font-headline text-lg font-bold text-on-surface">Store Owner Stock &amp; Compliance Console</h1>
+            <p class="text-xs text-on-surface-muted">Add Stock, Create New Medicines, Record Daily Consumption &amp; Sync Public View</p>
+          </div>
+        </div>
+        <div class="bg-surface-mint border border-caduceus-green rounded-DEFAULT px-gutter-md py-gutter-xs text-xs font-semibold text-on-success-container">
+          <span id="stock-sync-status">Last Updated: <strong id="adminLastUpdated">—</strong></span>
+        </div>
+      </div>
+
+      <nav class="border-t border-outline-subtle pt-gutter-sm">
+        <div class="flex flex-wrap items-center gap-gutter-xs" role="tablist">
+          <button type="button" class="tab-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-DEFAULT text-sm font-semibold bg-primary text-on-primary" onclick="switchAdminTab('update-stock', this)">
+            <span class="material-symbols-outlined text-lg">edit_note</span>
+            <span>1. Update Stock &amp; Daily Consumption</span>
+          </button>
+          <button type="button" class="tab-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-DEFAULT text-sm font-semibold text-on-surface-muted hover:bg-surface-subtle" onclick="switchAdminTab('ledger', this)">
+            <span class="material-symbols-outlined text-lg">inventory_2</span>
+            <span>2. Full Inventory &amp; CSV</span>
+          </button>
+          <button type="button" class="tab-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-DEFAULT text-sm font-semibold text-on-surface-muted hover:bg-surface-subtle" onclick="switchAdminTab('settings', this)">
+            <span class="material-symbols-outlined text-lg">tune</span>
+            <span>3. Store &amp; Licence Settings</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md md:px-gutter-lg py-gutter-xl rx-watermark flex flex-col gap-gutter-xl">
+
+    <!-- HERO BANNER -->
+    <div class="relative rounded-lg overflow-hidden border border-outline-subtle shadow-md min-h-48 flex items-center">
+      <img src="images/image_1.png" alt="Pharmacy interior" class="absolute inset-0 w-full h-full object-cover" />
+      <div class="relative z-10 w-full p-gutter-lg">
+        <div class="max-w-2xl bg-surface/95 backdrop-blur-md border border-outline-subtle rounded-lg p-gutter-lg shadow-md flex flex-col gap-gutter-sm">
+          <span class="inline-flex items-center gap-1 self-start px-3 py-1 rounded-full bg-primary-container text-on-primary-container border border-brand-teal text-xs font-semibold">
+            <span class="material-symbols-outlined text-sm">sync</span>
+            Owner Command Center
+          </span>
+          <h2 class="font-headline text-2xl font-bold text-on-surface">Manage Stock Intake, New Medicines &amp; Daily Sales</h2>
+          <p class="text-sm text-on-surface-muted">
+            Add new stock batches, create entries for newly arrived medicines, and log daily consumption—all updates sync live to the public <strong>View Stock</strong> page.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button type="button" onclick="confirmNoChange()" class="inline-flex items-center gap-1.5 px-4 py-2 bg-primary text-on-primary rounded-DEFAULT text-sm font-semibold hover:bg-brand-teal">
+              <span class="material-symbols-outlined text-base">event_available</span>
+              Confirm Weekly Stock (No Change)
+            </button>
+            <a href="index.html" class="inline-flex items-center gap-1.5 px-4 py-2 bg-surface text-primary border border-primary rounded-DEFAULT text-sm font-semibold hover:bg-primary-container">
+              Open Public Portal &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI ROW -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+      <article class="bg-surface border border-outline-subtle rounded-md shadow-sm p-gutter-lg">
+        <span class="text-xs font-semibold text-on-surface-muted uppercase">Total Medicines</span>
+        <div class="text-2xl font-bold text-on-surface mt-1 tabular-nums" id="kpiTotal">0</div>
+      </article>
+      <article class="bg-surface border border-outline-subtle rounded-md shadow-sm p-gutter-lg">
+        <span class="text-xs font-semibold text-on-surface-muted uppercase">Low / Out of Stock</span>
+        <div class="text-2xl font-bold text-warning mt-1 tabular-nums" id="kpiLowOut">0</div>
+      </article>
+      <article class="bg-surface border border-outline-subtle rounded-md shadow-sm p-gutter-lg">
+        <span class="text-xs font-semibold text-on-surface-muted uppercase">Near Expiry (&le;90d)</span>
+        <div class="text-2xl font-bold text-error mt-1 tabular-nums" id="kpiExpiry">0</div>
+      </article>
+      <article class="bg-surface border border-outline-subtle rounded-md shadow-sm p-gutter-lg">
+        <span class="text-xs font-semibold text-on-surface-muted uppercase">Today's Submitted Sales</span>
+        <div class="text-2xl font-bold text-primary mt-1 tabular-nums" id="kpiSales">₹0.00</div>
+      </article>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- ADMIN TAB 1: UPDATE STOCK (ADD STOCK + DAILY CONSUMPTION)           -->
+    <!-- =================================================================== -->
+    <div id="tab-update-stock" class="tab-panel active">
+      <!-- Two Distinct Sub-Tabs: Add Stock | Daily Consumption -->
+      <div class="bg-surface border border-outline-subtle rounded-md shadow-sm p-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+          <h2 class="font-headline text-headline-md text-on-surface">Update Stock &amp; Daily Consumption</h2>
+          <p class="font-body text-body-sm text-on-surface-muted">Switch between Add Stock intake (including creating new medicines) and Daily Consumption tally.</p>
+        </div>
+        <div class="inline-flex flex-wrap p-gutter-xs bg-surface-subtle border border-outline-subtle rounded-md gap-gutter-xs" role="tablist">
+          <button id="subtab-add-stock" type="button" role="tab" aria-selected="true" onclick="switchStockSubtab('add')" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-DEFAULT bg-primary text-on-primary shadow-sm transition-colors">
+            <span class="material-symbols-outlined text-title-md">add_box</span>
+            <span class="font-label text-label-lg">Add Stock</span>
+          </button>
+          <button id="subtab-consumption" type="button" role="tab" aria-selected="false" onclick="switchStockSubtab('consumption')" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-DEFAULT text-on-surface-muted hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-title-md">point_of_sale</span>
+            <span class="font-label text-label-lg">Daily Consumption</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SUBPANEL 1: ADD STOCK (Search Existing + Create New Medicine Entry) -->
+      <div id="subpanel-add-stock" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        <!-- Left: Search Existing or Create New Medicine -->
+        <div class="lg:col-span-5 bg-surface border border-outline-subtle rounded-md shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-primary text-title-lg">search</span>
+              <h3 class="font-headline text-title-md text-on-surface">Find &amp; Select Medicines</h3>
+            </div>
+            <span id="add-stock-selected-pill" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container tabular-nums">0 selected</span>
+          </div>
+
+          <div class="relative">
+            <span class="material-symbols-outlined text-primary text-title-md absolute left-gutter-md top-1/2 -translate-y-1/2 pointer-events-none">prescriptions</span>
+            <input id="add-stock-search" type="search" autocomplete="off" oninput="renderAddStockSearchResults()" placeholder="Search existing or type new medicine name..." class="w-full pl-11 pr-gutter-md py-gutter-sm bg-surface-subtle border border-outline rounded-DEFAULT font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary-container" />
+          </div>
+
+          <div id="add-stock-search-results" class="flex flex-col gap-gutter-xs"></div>
+        </div>
+
+        <!-- Right: Dynamic Per-Medicine Intake Forms -->
+        <div class="lg:col-span-7 bg-surface border border-outline-subtle rounded-md shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-outline-subtle pb-gutter-md">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-primary text-title-lg">inventory_2</span>
+              <h3 class="font-headline text-title-md text-on-surface">Batch, Dates &amp; Pricing Intake Forms</h3>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" onclick="addNewMedicineDraft('')" class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-DEFAULT bg-primary-container text-on-primary-container border border-brand-teal hover:bg-brand-teal hover:text-on-primary transition-colors">
+                <span class="material-symbols-outlined text-body-md">add_circle</span>
+                <span class="font-label text-label-sm">+ Create New Medicine</span>
+              </button>
+              <button type="button" onclick="clearAddStockSelections()" class="px-gutter-sm py-gutter-xs rounded-DEFAULT text-on-surface-muted hover:bg-error-container hover:text-on-error-container transition-colors">
+                <span class="font-label text-label-sm">Clear Selected</span>
+              </button>
+            </div>
+          </header>
+
+          <div id="add-stock-forms-container" class="flex flex-col gap-gutter-md"></div>
+
+          <p id="add-stock-feedback" hidden class="font-body text-body-sm px-gutter-md py-gutter-sm rounded-DEFAULT bg-success-container text-on-success-container border border-caduceus-green"></p>
+
+          <footer class="flex flex-wrap items-center justify-between gap-gutter-md border-t border-outline-subtle pt-gutter-md">
+            <span id="add-stock-footer-summary" class="font-body text-body-sm text-on-surface-muted tabular-nums">0 medicines ready for stock intake</span>
+            <button id="submit-add-stock-btn" type="button" onclick="submitDynamicAddStock()" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-DEFAULT bg-primary text-on-primary shadow-sm hover:bg-brand-teal disabled:opacity-50 transition-colors">
+              <span class="material-symbols-outlined text-title-md">check_circle</span>
+              <span class="font-label text-label-lg">Submit Stock Update</span>
+            </button>
+          </footer>
+        </div>
+      </div>
+
+      <!-- SUBPANEL 2: DAILY CONSUMPTION (Click-to-Increment Catalog + Bottom Tally + Log) -->
+      <div id="subpanel-consumption" hidden class="flex flex-col gap-gutter-md">
+        <div class="bg-surface border border-outline-subtle rounded-md shadow-sm p-gutter-md flex flex-col gap-gutter-md">
+          <div class="relative">
+            <span class="material-symbols-outlined text-primary text-title-lg absolute left-gutter-md top-1/2 -translate-y-1/2 pointer-events-none">prescriptions</span>
+            <input id="consumption-search" type="search" autocomplete="off" oninput="renderConsumptionCatalog()" placeholder="Filter daily consumption catalog by name, salt, or category..." class="w-full pl-12 pr-gutter-md py-gutter-sm bg-surface-subtle border border-outline rounded-DEFAULT font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary-container" />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm" role="group">
+            <button type="button" onclick="setConsCategory('All')" data-cat="All" class="cons-cat-chip px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary border border-primary font-label text-label-md">All Medicines</button>
+            <button type="button" onclick="setConsCategory('Tablets & Capsules')" data-cat="Tablets & Capsules" class="cons-cat-chip px-gutter-md py-gutter-xs rounded-full bg-surface-subtle text-on-surface-muted border border-outline-subtle font-label text-label-md">Tablets &amp; Capsules</button>
+            <button type="button" onclick="setConsCategory('Syrups & Liquids')" data-cat="Syrups & Liquids" class="cons-cat-chip px-gutter-md py-gutter-xs rounded-full bg-surface-subtle text-on-surface-muted border border-outline-subtle font-label text-label-md">Syrups &amp; Liquids</button>
+            <button type="button" onclick="setConsCategory('Injections & Vials')" data-cat="Injections & Vials" class="cons-cat-chip px-gutter-md py-gutter-xs rounded-full bg-surface-subtle text-on-surface-muted border border-outline-subtle font-label text-label-md">Injections &amp; Vials</button>
+            <button type="button" onclick="setConsCategory('Ointments & Creams')" data-cat="Ointments & Creams" class="cons-cat-chip px-gutter-md py-gutter-xs rounded-full bg-surface-subtle text-on-surface-muted border border-outline-subtle font-label text-label-md">Ointments &amp; Creams</button>
+            <button type="button" onclick="setConsCategory('Cardiac / Diabetic')" data-cat="Cardiac / Diabetic" class="cons-cat-chip px-gutter-md py-gutter-xs rounded-full bg-surface-subtle text-on-surface-muted border border-outline-subtle font-label text-label-md">Cardiac / Diabetic</button>
+            <button type="button" onclick="setConsCategory('Pediatric')" data-cat="Pediatric" class="cons-cat-chip px-gutter-md py-gutter-xs rounded-full bg-surface-subtle text-on-surface-muted border border-outline-subtle font-label text-label-md">Pediatric</button>
+          </div>
+        </div>
+
+        <div id="consumption-catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-gutter-md items-stretch"></div>
+
+        <!-- Bottom Running Tally Bar -->
+        <div id="consumption-tally-bar" class="bg-surface border-2 border-primary rounded-md shadow-md p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-primary text-title-md">receipt_long</span>
+              <span id="consumption-tally-summary" class="font-headline text-title-md text-on-surface tabular-nums">0 items selected • 0 units total</span>
+            </div>
+            <div id="consumption-tally-chips" class="flex flex-wrap items-center gap-gutter-xs">
+              <span class="font-body text-body-sm text-on-surface-muted">Click any medicine card above to increment its dispensed quantity.</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" onclick="clearConsumptionTally()" class="px-gutter-md py-gutter-sm rounded-DEFAULT bg-surface-subtle border border-outline-subtle text-on-surface-muted hover:bg-error-container hover:text-on-error-container font-label text-label-md">Clear</button>
+            <button id="consumption-sold-btn" type="button" onclick="commitDailyConsumptionSold()" disabled class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-DEFAULT bg-primary text-on-primary shadow-sm hover:bg-brand-teal disabled:opacity-50 font-label text-label-lg">
+              <span class="material-symbols-outlined text-title-md">point_of_sale</span>
+              <span>Sold</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Daily Consumption Log -->
+        <section class="bg-surface border border-outline-subtle rounded-md shadow-sm p-gutter-lg">
+          <div class="flex items-center justify-between border-b border-outline-subtle pb-3 mb-4">
+            <h3 class="font-headline text-title-lg text-on-surface">Today's Submitted Consumption / Sales Log</h3>
+            <button type="button" onclick="clearSalesLog()" class="px-3 py-1.5 rounded-DEFAULT border border-outline bg-surface-subtle text-xs font-semibold">Clear Log</button>
+          </div>
+          <div class="overflow-x-auto border border-outline-subtle rounded-DEFAULT">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead class="bg-surface-subtle border-b border-outline-subtle text-xs text-on-surface-muted uppercase">
+                <tr>
+                  <th class="px-3 py-2">Time (IST)</th>
+                  <th class="px-3 py-2">Medicine</th>
+                  <th class="px-3 py-2">Qty Sold</th>
+                  <th class="px-3 py-2">Unit MRP</th>
+                  <th class="px-3 py-2">Total</th>
+                </tr>
+              </thead>
+              <tbody id="salesLogBody" class="divide-y divide-outline-subtle"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- ADMIN TAB 2: FULL INVENTORY LEDGER & CSV IMPORT/EXPORT              -->
+    <!-- =================================================================== -->
+    <div id="tab-ledger" class="tab-panel">
+      <section class="bg-surface border border-outline-subtle rounded-md shadow-sm p-gutter-lg">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-subtle pb-3 mb-4">
+          <h2 class="font-headline text-lg font-bold text-on-surface">Complete Stock, Batch &amp; Expiry Ledger</h2>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="downloadSampleCsv()" class="px-3 py-1.5 rounded-DEFAULT border border-primary text-primary text-xs font-semibold hover:bg-primary-container">Sample CSV</button>
+            <button type="button" onclick="downloadJson('stock')" class="px-3 py-1.5 rounded-DEFAULT border border-outline bg-surface-subtle text-xs font-semibold">Export stock.json</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <input type="text" id="adminSearchInput" oninput="renderAdminStockTable()" placeholder="Filter inventory by name or salt..." class="w-full sm:w-80 rounded-DEFAULT border-outline text-sm" />
+          <input type="file" id="csvFileInput" accept=".csv" class="text-xs" title="Upload CSV Stock Export" />
+        </div>
+        <p id="csvPreviewInfo" class="text-xs font-semibold text-primary mb-2"></p>
+
+        <div class="overflow-x-auto border border-outline-subtle rounded-DEFAULT">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead class="bg-surface-subtle border-b border-outline-subtle text-xs text-on-surface-muted uppercase">
+              <tr>
+                <th class="px-3 py-2.5">Medicine</th>
+                <th class="px-3 py-2.5">Batch</th>
+                <th class="px-3 py-2.5">Mfg / Expiry</th>
+                <th class="px-3 py-2.5">Qty</th>
+                <th class="px-3 py-2.5">MRP</th>
+                <th class="px-3 py-2.5">Status</th>
+                <th class="px-3 py-2.5">Delete</th>
+              </tr>
+            </thead>
+            <tbody id="adminStockBody" class="divide-y divide-outline-subtle"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- ADMIN TAB 3: STORE & LICENCE SETTINGS                               -->
+    <!-- =================================================================== -->
+    <div id="tab-settings" class="tab-panel">
+      <section class="bg-surface border border-outline-subtle rounded-md shadow-sm p-gutter-lg">
+        <div class="flex items-center justify-between border-b border-outline-subtle pb-3 mb-4">
+          <h2 class="font-headline text-lg font-bold text-on-surface">Drug Licence, Pharmacist &amp; Display Mode</h2>
+          <button type="button" onclick="downloadJson('config')" class="px-3 py-1.5 rounded-DEFAULT border border-outline bg-surface-subtle text-xs font-semibold">Export config.json</button>
+        </div>
+
+        <div class="mb-4 p-3 bg-surface-mint border border-caduceus-green rounded-DEFAULT">
+          <label class="flex items-center gap-2.5 cursor-pointer text-sm font-semibold text-on-primary-container">
+            <input type="checkbox" id="hospitalModeToggle" class="rounded text-primary" />
+            Enable Hospital Pharmacy Mode (Shows Manufacturer, PTR, PTC, MRP on Public View Stock)
+          </label>
+        </div>
+
+        <form id="adminDetailsForm" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div><label class="block text-xs font-semibold text-on-surface-muted mb-1">Store Trade Name</label><input type="text" id="editTradeName" class="w-full rounded-DEFAULT border-outline text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-on-surface-muted mb-1">Legal Firm Name</label><input type="text" id="editLegalName" class="w-full rounded-DEFAULT border-outline text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-on-surface-muted mb-1">Form 20 Licence No.</label><input type="text" id="editForm20" class="w-full rounded-DEFAULT border-outline text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-on-surface-muted mb-1">Form 21 Licence No.</label><input type="text" id="editForm21" class="w-full rounded-DEFAULT border-outline text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-on-surface-muted mb-1">Registered Pharmacist Name</label><input type="text" id="editPharmName" class="w-full rounded-DEFAULT border-outline text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-on-surface-muted mb-1">UPPC Registration No.</label><input type="text" id="editPharmReg" class="w-full rounded-DEFAULT border-outline text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-on-surface-muted mb-1">Pharmacist Duty Hours</label><input type="text" id="editPharmHours" class="w-full rounded-DEFAULT border-outline text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-on-surface-muted mb-1">Contact Phone</label><input type="text" id="editPhone" class="w-full rounded-DEFAULT border-outline text-sm" /></div>
+          <div class="sm:col-span-2 flex justify-end pt-2">
+            <button type="submit" class="px-5 py-2 rounded-DEFAULT bg-primary text-on-primary text-sm font-semibold hover:bg-brand-teal">Save Changes to Live Demo</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+  </main>
+  </div><!-- end #admin-app-shell -->
+
+  <div class="toast" id="toastMsg">Saved!</div>
+  <script src="icons.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

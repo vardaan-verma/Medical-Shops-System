@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UP FSDA Statutory Pharmacy Compliance Portal — Shree Ganesh Medical Store</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'brand-teal': '#0D9488',
+            'brand-blue-teal': '#0284C7',
+            'caduceus-green': '#10B981',
+            'trust-mint': '#F0FDF4',
+            'brand-amber': '#D97706',
+            'inactive': '#64748B',
+            'primary': '#006A61',
+            'on-primary': '#FFFFFF',
+            'primary-container': '#E6F4F0',
+            'on-primary-container': '#003732',
+            'secondary': '#006398',
+            'on-secondary': '#FFFFFF',
+            'secondary-container': '#E7F2FF',
+            'on-secondary-container': '#003351',
+            'tertiary': '#0F172A',
+            'on-tertiary': '#FFFFFF',
+            'surface': '#FFFFFF',
+            'on-surface': '#0F172A',
+            'surface-subtle': '#F8FAFC',
+            'surface-mint': '#F0FDF4',
+            'on-surface-muted': '#475569',
+            'outline': '#CBD5E1',
+            'outline-subtle': '#E2E8F0',
+            'success': '#047857',
+            'on-success': '#FFFFFF',
+            'success-container': '#ECFDF5',
+            'on-success-container': '#065F46',
+            'warning': '#B45309',
+            'on-warning': '#FFFFFF',
+            'warning-container': '#FFFBEB',
+            'on-warning-container': '#92400E',
+            'error': '#DC2626',
+            'on-error': '#FFFFFF',
+            'error-container': '#FEF2F2',
+            'on-error-container': '#991B1B',
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '20px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'section': '48px',
+            'page-margin': '24px',
+          },
+          fontFamily: {
+            'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'title': ['"Inter"', 'sans-serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'label': ['"Inter"', 'sans-serif'],
+          },
+          fontSize: {
+            'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+            'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+          },
+          transitionDuration: {
+            'state-change': '120ms',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .rx-watermark {
+      background-image: radial-gradient(circle at 1px 1px, rgba(13, 148, 136, 0.08) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+    .hindi-mode body, .hindi-mode [data-i18n] {
+      font-family: "Noto Sans Devanagari", "Inter", sans-serif;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #printable-poster-card, #printable-poster-card * { visibility: visible; }
+      #printable-poster-card {
+        position: absolute; left: 0; top: 0; width: 100%; max-width: 100% !important;
+        box-shadow: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface-subtle text-on-surface min-h-screen flex flex-col">
+
+  <!-- TOP STATUTORY ALERT BAR -->
+  <div class="bg-tertiary text-on-tertiary border-b border-outline-subtle">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-caduceus-green text-title-md" aria-hidden="true">verified_user</span>
+        <span data-i18n="top_alert" class="font-label text-label-sm">
+          UP FSDA Statutory Compliance Portal — Circular Ref: FSDA/OC/2026-27/3208 (Effective 1 Nov 2026)
+        </span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-gutter-md">
+        <div class="hidden lg:flex items-center gap-gutter-xs text-surface-mint">
+          <span class="material-symbols-outlined text-body-md text-caduceus-green" aria-hidden="true">qr_code_2</span>
+          <span data-i18n="qr_notice" class="font-label text-label-sm">
+            Counter QR Verified • No Online Sales / Public Disclosure Only
+          </span>
+        </div>
+
+        <button id="lang-toggle-btn" type="button" onclick="toggleLanguage()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary border border-caduceus-green hover:bg-brand-teal transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">translate</span>
+          <span id="lang-label-en" class="font-label text-label-sm underline">English</span>
+          <span class="font-label text-label-sm">|</span>
+          <span id="lang-label-hi" class="font-label text-label-sm opacity-80">हिंदी</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GLOBAL BRAND & NAVIGATION HEADER -->
+  <header class="bg-surface border-b border-outline-subtle sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-md flex flex-col gap-gutter-md">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-12 h-12 rounded-md bg-primary-container border border-brand-teal flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-primary text-headline-lg" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">local_pharmacy</span>
+          </div>
+          <div>
+            <h1 id="header-store-name" class="font-headline text-title-lg text-on-surface tracking-tight">
+              SHREE GANESH MEDICAL STORE
+            </h1>
+            <p id="header-store-subtitle" class="font-body text-body-sm text-on-surface-muted">
+              Retail Chemists &amp; Druggists • Hazratganj, Lucknow | Estd. 1998
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-md">
+          <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-success-container border border-caduceus-green">
+            <span role="status" aria-label="Verified Active" class="inline-block w-2.5 h-2.5 rounded-full bg-caduceus-green animate-pulse"></span>
+            <span class="material-symbols-outlined text-on-success-container text-body-md" aria-hidden="true">check_circle</span>
+            <span data-i18n="fsda_badge" class="font-label text-label-md text-on-success-container">
+              FSDA Compliant Portal
+            </span>
+          </div>
+          <div class="flex items-center gap-gutter-xs text-on-surface-muted">
+            <span class="material-symbols-outlined text-body-md text-brand-teal" aria-hidden="true">schedule</span>
+            <span id="header-last-update" class="font-body text-body-sm tabular-nums">
+              Last Stock Update: Today, 10:30 AM IST
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Navigation Tabs -->
+      <nav aria-label="Primary Portal Navigation" class="border-t border-outline-subtle pt-gutter-sm">
+        <div role="tablist" class="flex flex-wrap items-center gap-gutter-xs">
+          <button role="tab" id="nav-tab-home" aria-selected="true" aria-controls="panel-home" onclick="switchTab('home')" class="nav-tab-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-primary text-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">home_health</span>
+            <span data-i18n="nav_home" class="font-label text-label-lg">Home &amp; Compliance</span>
+          </button>
+
+          <button role="tab" id="nav-tab-licences" aria-selected="false" aria-controls="panel-licences" onclick="switchTab('licences')" class="nav-tab-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">gavel</span>
+            <span data-i18n="nav_licences" class="font-label text-label-lg">Drug Licences</span>
+          </button>
+
+          <button role="tab" id="nav-tab-pharmacist" aria-selected="false" aria-controls="panel-pharmacist" onclick="switchTab('pharmacist')" class="nav-tab-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">badge</span>
+            <span data-i18n="nav_pharmacist" class="font-label text-label-lg">Pharmacist Profile</span>
+          </button>
+
+          <button role="tab" id="nav-tab-directory" aria-selected="false" aria-controls="panel-directory" onclick="switchTab('directory')" class="nav-tab-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">medication</span>
+            <span data-i18n="nav_directory" class="font-label text-label-lg">View Stock</span>
+          </button>
+
+          <button role="tab" id="nav-tab-poster" aria-selected="false" aria-controls="panel-poster" onclick="switchTab('poster')" class="nav-tab-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">print</span>
+            <span data-i18n="nav_poster" class="font-label text-label-lg">Print Counter Poster</span>
+          </button>
+
+          <button role="tab" id="nav-tab-contact" aria-selected="false" aria-controls="panel-contact" onclick="switchTab('contact')" class="nav-tab-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">location_on</span>
+            <span data-i18n="nav_contact" class="font-label text-label-lg">Store Location &amp; Contact</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md md:px-gutter-lg py-gutter-xl rx-watermark">
+
+    <!-- PAGE 1: COMPLIANCE HUB & PUBLIC HOME DASHBOARD -->
+    <section id="panel-home" role="tabpanel" aria-labelledby="nav-tab-home" class="flex flex-col gap-gutter-xl">
+      <div class="relative rounded-lg overflow-hidden border border-outline-subtle shadow-md min-h-80 flex items-end md:items-center">
+        <img src="images/image_1.png" alt="Shree Ganesh Medical Store clean clinical interior" class="absolute inset-0 w-full h-full object-cover" />
+        <div class="relative z-10 w-full p-gutter-lg md:p-gutter-xl">
+          <div class="max-w-2xl bg-surface/95 backdrop-blur-md border border-outline-subtle rounded-lg p-gutter-lg md:p-gutter-xl shadow-md flex flex-col gap-gutter-md">
+            <div class="inline-flex items-center gap-gutter-xs self-start px-gutter-md py-gutter-xs rounded-full bg-primary-container text-on-primary-container border border-brand-teal">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">verified</span>
+              <span data-i18n="hero_pill" class="font-label text-label-md">UP FSDA Tier 1 Public Transparency Portal</span>
+            </div>
+
+            <h2 data-i18n="hero_title" class="font-headline text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+              Official Public Transparency Portal
+            </h2>
+
+            <p data-i18n="hero_subtitle" class="font-body text-body-lg text-on-surface-muted text-pretty">
+              Registered Retail Medical Store under Food Safety &amp; Drug Administration, Uttar Pradesh
+            </p>
+
+            <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+              <button type="button" onclick="switchTab('directory')" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm bg-primary text-on-primary rounded-DEFAULT shadow-sm hover:bg-brand-teal transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">medication</span>
+                <span data-i18n="hero_cta_stock" class="font-label text-label-lg">Browse Medicine Stock</span>
+              </button>
+
+              <button type="button" onclick="switchTab('licences')" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm bg-surface text-primary border border-primary rounded-DEFAULT hover:bg-primary-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified_user</span>
+                <span data-i18n="hero_cta_licence" class="font-label text-label-lg">Inspect Drug Licences</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual Metrics Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+        <article class="bg-surface border border-outline-subtle rounded-md shadow-sm p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+          <header class="flex items-start justify-between gap-gutter-sm">
+            <span data-i18n="m1_label" class="font-label text-label-md text-on-surface-muted uppercase">Licence Status</span>
+            <span class="material-symbols-outlined text-success text-headline-md" aria-hidden="true">verified</span>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <p data-i18n="m1_value" class="font-headline text-title-lg text-on-surface text-balance">Active &amp; Valid (Form 20 &amp; 21)</p>
+            <span id="m1-validity-pill" class="font-label text-label-sm text-on-success-container bg-success-container px-gutter-sm py-gutter-xs rounded-full self-start">Renewed upto May 2026</span>
+          </div>
+        </article>
+
+        <article class="bg-surface border border-outline-subtle rounded-md shadow-sm p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+          <header class="flex items-start justify-between gap-gutter-sm">
+            <span data-i18n="m2_label" class="font-label text-label-md text-on-surface-muted uppercase">R.Ph. On Duty</span>
+            <span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">badge</span>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <p data-i18n="m2_value" class="font-headline text-title-lg text-on-surface">Registered Pharmacist Verified</p>
+            <span id="m2-pharm-sub" class="font-body text-body-sm text-on-surface-muted tabular-nums">UPPC-74921 • 09:00 AM – 09:00 PM</span>
+          </div>
+        </article>
+
+        <article class="bg-surface border border-outline-subtle rounded-md shadow-sm p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+          <header class="flex items-start justify-between gap-gutter-sm">
+            <span data-i18n="m3_label" class="font-label text-label-md text-on-surface-muted uppercase">Stock Freshness</span>
+            <span class="material-symbols-outlined text-secondary text-headline-md" aria-hidden="true">inventory_2</span>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <p id="m3-stock-val" class="font-headline text-title-lg text-on-surface tabular-nums">Updated Weekly • 25 Medicines Listed</p>
+            <span id="m3-stock-sub" class="font-body text-body-sm text-on-surface-muted tabular-nums">Reconciled: 31 Dec 2026</span>
+          </div>
+        </article>
+
+        <article class="bg-surface border border-outline-subtle rounded-md shadow-sm p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+          <header class="flex items-start justify-between gap-gutter-sm">
+            <span data-i18n="m4_label" class="font-label text-label-md text-on-surface-muted uppercase">FSDA Audit ID</span>
+            <span class="material-symbols-outlined text-brand-teal text-headline-md" aria-hidden="true">qr_code_scanner</span>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <p class="font-headline text-title-lg text-on-surface tabular-nums">FSDA/OC/2026-27/3208 • Verified</p>
+            <span data-i18n="m4_sub" class="font-body text-body-sm text-on-surface-muted">Lucknow Zone Inspectorate</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Circular Notice -->
+      <article class="bg-surface-mint border border-caduceus-green rounded-lg p-gutter-lg md:p-gutter-xl shadow-sm flex flex-col md:flex-row items-start gap-gutter-lg">
+        <div class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">policy</span>
+        </div>
+        <div class="flex flex-col gap-gutter-sm flex-1">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <h3 data-i18n="circular_title" class="font-headline text-headline-md text-on-primary-container">Notice for Citizens &amp; Inspectors</h3>
+            <span class="font-label text-label-md px-gutter-md py-gutter-xs rounded-full bg-surface text-primary border border-brand-teal tabular-nums">Ref: FSDA/OC/2026-27/3208</span>
+          </div>
+          <p data-i18n="circular_body" class="font-body text-body-md text-on-surface max-w-prose text-pretty">
+            Issued in accordance with Commissioner Dr. Roshan Jacob’s October 2026 directive for retail pharmacy public transparency across Uttar Pradesh. This portal is strictly a public statutory disclosure and weekly stock availability directory — it is NOT an online pharmacy or e-commerce platform, and no medicines are sold or dispatched online.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <!-- PAGE 2: DRUG LICENCE & FIRM CREDENTIALS -->
+    <section id="panel-licences" role="tabpanel" aria-labelledby="nav-tab-licences" hidden class="flex flex-col gap-gutter-xl">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+          <h2 data-i18n="lic_heading" class="font-headline text-headline-lg text-on-surface">Statutory Licensing &amp; Firm Disclosures (Forms 20 &amp; 21)</h2>
+          <p data-i18n="lic_subheading" class="font-body text-body-md text-on-surface-muted">Verified retail allopathic and specified Schedule C/C1 drug licences issued by UP FSDA, Lucknow Zone.</p>
+        </div>
+        <span class="font-label text-label-md px-gutter-md py-gutter-xs rounded-full bg-success-container text-on-success-container border border-caduceus-green">Active &amp; In Good Standing</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-stretch">
+        <article class="lg:col-span-7 bg-surface border border-outline-subtle rounded-md shadow-sm p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="flex items-center justify-between border-b border-outline-subtle pb-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">description</span>
+              <h3 data-i18n="lic_card_left" class="font-headline text-title-lg text-on-surface">Official Firm &amp; Licence Registry</h3>
+            </div>
+            <span class="font-label text-label-sm text-primary bg-primary-container px-gutter-sm py-gutter-xs rounded-DEFAULT">Forms 20 &amp; 21</span>
+          </header>
+
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-xs">
+              <dt data-i18n="lic_trade_label" class="font-label text-label-md text-on-surface-muted">Legal Trade Name</dt>
+              <dd id="lic-legal-firm" class="font-body text-title-md text-on-surface">—</dd>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <dt data-i18n="lic_prop_label" class="font-label text-label-md text-on-surface-muted">Proprietor / Licence Holder</dt>
+              <dd id="lic-proprietor" class="font-body text-title-md text-on-surface">—</dd>
+            </div>
+            <div class="flex flex-col gap-gutter-xs sm:col-span-2 bg-surface-subtle p-gutter-md rounded-DEFAULT border border-outline-subtle">
+              <dt data-i18n="lic_f20_label" class="font-label text-label-md text-on-surface-muted">Retail Drug Licence No. (Form 20)</dt>
+              <dd id="lic-form20" class="font-body text-title-md text-primary tabular-nums">—</dd>
+            </div>
+            <div class="flex flex-col gap-gutter-xs sm:col-span-2 bg-surface-subtle p-gutter-md rounded-DEFAULT border border-outline-subtle">
+              <dt data-i18n="lic_f21_label" class="font-label text-label-md text-on-surface-muted">Retail Drug Licence No. (Form 21)</dt>
+              <dd id="lic-form21" class="font-body text-title-md text-primary tabular-nums">—</dd>
+            </div>
+            <div id="lic-optional-wrap" class="flex flex-col gap-gutter-xs sm:col-span-2 bg-surface-subtle p-gutter-md rounded-DEFAULT border border-outline-subtle">
+              <dt class="font-label text-label-md text-on-surface-muted">Additional Wholesale / Restricted Licences (Forms 20B &amp; 21B)</dt>
+              <dd id="lic-form20b21b" class="font-body text-body-md text-on-surface tabular-nums">—</dd>
+            </div>
+            <div class="flex flex-col gap-gutter-xs sm:col-span-2">
+              <dt data-i18n="lic_valid_label" class="font-label text-label-md text-on-surface-muted">Date of Issue / Validity</dt>
+              <dd id="lic-validity" class="font-body text-body-md text-on-surface tabular-nums">—</dd>
+            </div>
+            <div class="flex flex-col gap-gutter-xs sm:col-span-2">
+              <dt data-i18n="lic_auth_label" class="font-label text-label-md text-on-surface-muted">Licensing Authority</dt>
+              <dd id="lic-authority" class="font-body text-body-md text-on-surface">—</dd>
+            </div>
+            <div class="flex flex-col gap-gutter-xs sm:col-span-2">
+              <dt data-i18n="lic_addr_label" class="font-label text-label-md text-on-surface-muted">Licensed Premises Address</dt>
+              <dd id="lic-address" class="font-body text-body-md text-on-surface mb-gutter-sm">—</dd>
+              <a id="lic-maps-btn" href="#" target="_blank" rel="noopener noreferrer" class="self-start inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs bg-surface text-primary border border-primary rounded-DEFAULT hover:bg-primary-container text-label-md font-label">
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">map</span>
+                <span>Open in Google Maps</span>
+              </a>
+            </div>
+          </dl>
+        </article>
+
+        <article class="lg:col-span-5 bg-surface border border-outline-subtle rounded-md shadow-md p-gutter-lg md:p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <div>
+              <h3 data-i18n="lic_viewer_title" class="font-headline text-title-lg text-on-surface">Digital Verification Viewer</h3>
+              <p class="font-body text-body-sm text-on-surface-muted">Certified Public Disclosure Extract</p>
+            </div>
+            <span class="material-symbols-outlined text-brand-teal text-headline-md" aria-hidden="true">workspace_premium</span>
+          </header>
+
+          <div class="relative bg-surface-subtle border-2 border-dashed border-brand-teal rounded-md p-gutter-lg flex flex-col items-center text-center gap-gutter-md">
+            <div class="w-16 h-16 rounded-full bg-success-container border-2 border-caduceus-green flex items-center justify-center">
+              <span class="material-symbols-outlined text-success text-headline-lg" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">verified</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-primary uppercase tracking-wider">Government of Uttar Pradesh • FSDA</span>
+              <h4 class="font-headline text-title-md text-on-surface">FORM 20 &amp; FORM 21 RETAIL LICENCE</h4>
+              <p id="viewer-lic-nos" class="font-body text-body-sm text-on-surface-muted tabular-nums">—</p>
+            </div>
+            <div class="px-gutter-md py-gutter-xs rounded-DEFAULT bg-surface-mint border border-caduceus-green">
+              <span class="font-label text-label-sm text-on-success-container tracking-wide">VERIFIED BY FSDA INSPECTORATE</span>
+            </div>
+          </div>
+
+          <footer class="pt-gutter-sm border-t border-outline-subtle flex flex-col gap-gutter-sm">
+            <button type="button" onclick="openLicenceModal()" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md bg-primary text-on-primary rounded-DEFAULT shadow-sm hover:bg-brand-teal">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              <span data-i18n="lic_view_btn" class="font-label text-label-lg">Click to view full public licence registration</span>
+            </button>
+          </footer>
+        </article>
+      </div>
+    </section>
+
+    <!-- PAGE 3: APPOINTED REGISTERED PHARMACIST (R.Ph.) CARD -->
+    <section id="panel-pharmacist" role="tabpanel" aria-labelledby="nav-tab-pharmacist" hidden class="flex flex-col gap-gutter-xl">
+      <div>
+        <h2 data-i18n="pharm_heading" class="font-headline text-headline-lg text-on-surface">Appointed Registered Pharmacist (R.Ph.) Details</h2>
+        <p data-i18n="pharm_subheading" class="font-body text-body-md text-on-surface-muted">Statutory supervision and dispensing authority verified under the Pharmacy Act, 1948 &amp; UP Pharmacy Rules.</p>
+      </div>
+
+      <article class="bg-surface border border-outline-subtle rounded-lg shadow-md p-gutter-lg md:p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <div class="lg:col-span-4 flex flex-col items-center gap-gutter-md">
+          <div class="relative w-full max-w-xs aspect-[3/4] rounded-lg overflow-hidden border-2 border-brand-teal shadow-sm bg-surface-mint">
+            <img id="pharm-photo" src="images/image_2.png" alt="Registered Pharmacist in clinical coat" class="w-full h-full object-cover" />
+            <div class="absolute bottom-gutter-md left-gutter-md right-gutter-md bg-surface/95 backdrop-blur-md border border-caduceus-green rounded-DEFAULT px-gutter-md py-gutter-sm flex items-center justify-center gap-gutter-xs shadow-sm">
+              <span class="material-symbols-outlined text-success text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">verified</span>
+              <span class="font-label text-label-md text-on-success-container">Registered Pharmacist (R.Ph.)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-subtle pb-gutter-md">
+            <div>
+              <h3 id="pharm-name" class="font-headline text-headline-md text-on-surface">—</h3>
+              <p id="pharm-role" class="font-body text-body-md text-on-surface-muted">—</p>
+            </div>
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-success-container text-on-success-container border border-caduceus-green">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">check_circle</span>
+              <span class="font-label text-label-md">Verified Registered Pharmacist (UPPC)</span>
+            </span>
+          </div>
+
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
+            <div class="bg-surface-subtle p-gutter-md rounded-DEFAULT border border-outline-subtle flex flex-col gap-gutter-xs">
+              <dt data-i18n="pharm_reg_label" class="font-label text-label-md text-on-surface-muted">Council Registration No.</dt>
+              <dd id="pharm-reg" class="font-body text-title-md text-primary tabular-nums">—</dd>
+            </div>
+            <div class="bg-surface-subtle p-gutter-md rounded-DEFAULT border border-outline-subtle flex flex-col gap-gutter-xs">
+              <dt data-i18n="pharm_qual_label" class="font-label text-label-md text-on-surface-muted">Qualification</dt>
+              <dd id="pharm-qual" class="font-body text-title-md text-on-surface">—</dd>
+            </div>
+            <div class="bg-surface-subtle p-gutter-md rounded-DEFAULT border border-outline-subtle flex flex-col gap-gutter-xs">
+              <dt data-i18n="pharm_valid_label" class="font-label text-label-md text-on-surface-muted">Registration Validity</dt>
+              <dd id="pharm-valid" class="font-body text-title-md text-success tabular-nums">—</dd>
+            </div>
+            <div class="bg-surface-subtle p-gutter-md rounded-DEFAULT border border-outline-subtle flex flex-col gap-gutter-xs">
+              <dt data-i18n="pharm_hours_label" class="font-label text-label-md text-on-surface-muted">On-Duty Hours</dt>
+              <dd id="pharm-hours" class="font-body text-title-md text-on-surface tabular-nums">—</dd>
+            </div>
+          </dl>
+
+          <div class="bg-primary-container border border-brand-teal rounded-md p-gutter-md flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-primary text-title-lg shrink-0" aria-hidden="true">info</span>
+            <p data-i18n="pharm_notice" class="font-body text-body-md text-on-primary-container">
+              In compliance with UP Pharmacy Rule &amp; FSDA Circular, the pharmacist remains physically present on premises during operational hours.
+            </p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- PAGE 4: VIEW STOCK (READ-ONLY PUBLIC DIRECTORY + CALL INQUIRY BUTTON) -->
+    <section id="panel-directory" role="tabpanel" aria-labelledby="nav-tab-directory" hidden class="flex flex-col gap-gutter-lg">
+      <div class="bg-surface border border-outline-subtle rounded-md shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-start justify-between gap-gutter-md">
+          <div>
+            <h2 data-i18n="dir_heading" class="font-headline text-headline-lg text-on-surface">
+              View Medicine Stock Directory (Updated Weekly)
+            </h2>
+            <p data-i18n="dir_erp" class="font-body text-body-sm text-on-surface-muted">
+              Browse currently available medicines in store. Weekly stock list reconciled with store billing ledger.
+            </p>
+          </div>
+          <div class="bg-surface-mint border border-caduceus-green rounded-DEFAULT px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-success text-title-md" aria-hidden="true">event_available</span>
+            <span id="dir-last-verified" class="font-label text-label-sm text-on-success-container tabular-nums">
+              Last Stock Verification: —
+            </span>
+          </div>
+        </div>
+
+        <!-- Search Input + Live Autocomplete Dropdown -->
+        <div class="relative" id="search-box-wrap">
+          <span class="material-symbols-outlined text-primary text-title-lg absolute left-gutter-md top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">prescriptions</span>
+          <input id="medicine-search" type="search" autocomplete="off" oninput="filterMedicines()" placeholder="Search medicine brand name, generic salt, or category... (e.g. Paracetamol, Augmentin)" class="w-full pl-12 pr-gutter-md py-gutter-md bg-surface-subtle border border-outline rounded-DEFAULT font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary-container" />
+          <div id="search-dropdown" hidden class="absolute left-0 right-0 top-full mt-1 bg-surface border border-outline-subtle rounded-md shadow-lg max-h-72 overflow-y-auto z-40 divide-y divide-outline-subtle"></div>
+        </div>
+
+        <!-- Filter Chips -->
+        <div class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Medicine Category Filters">
+          <button type="button" onclick="setCategory('All')" data-cat="All" class="cat-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary border border-primary transition-colors duration-state-change">
+            <span class="font-label text-label-md">All Medicines</span>
+          </button>
+          <button type="button" onclick="setCategory('Tablets & Capsules')" data-cat="Tablets & Capsules" class="cat-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-subtle text-on-surface-muted border border-outline-subtle hover:bg-primary-container hover:text-on-primary-container transition-colors duration-state-change">
+            <span class="font-label text-label-md">Tablets &amp; Capsules</span>
+          </button>
+          <button type="button" onclick="setCategory('Syrups & Liquids')" data-cat="Syrups & Liquids" class="cat-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-subtle text-on-surface-muted border border-outline-subtle hover:bg-primary-container hover:text-on-primary-container transition-colors duration-state-change">
+            <span class="font-label text-label-md">Syrups &amp; Liquids</span>
+          </button>
+          <button type="button" onclick="setCategory('Injections & Vials')" data-cat="Injections & Vials" class="cat-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-subtle text-on-surface-muted border border-outline-subtle hover:bg-primary-container hover:text-on-primary-container transition-colors duration-state-change">
+            <span class="font-label text-label-md">Injections &amp; Vials</span>
+          </button>
+          <button type="button" onclick="setCategory('Ointments & Creams')" data-cat="Ointments & Creams" class="cat-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-subtle text-on-surface-muted border border-outline-subtle hover:bg-primary-container hover:text-on-primary-container transition-colors duration-state-change">
+            <span class="font-label text-label-md">Ointments &amp; Creams</span>
+          </button>
+          <button type="button" onclick="setCategory('Cardiac / Diabetic')" data-cat="Cardiac / Diabetic" class="cat-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-subtle text-on-surface-muted border border-outline-subtle hover:bg-primary-container hover:text-on-primary-container transition-colors duration-state-change">
+            <span class="font-label text-label-md">Cardiac / Diabetic</span>
+          </button>
+          <button type="button" onclick="setCategory('Pediatric')" data-cat="Pediatric" class="cat-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-subtle text-on-surface-muted border border-outline-subtle hover:bg-primary-container hover:text-on-primary-container transition-colors duration-state-change">
+            <span class="font-label text-label-md">Pediatric</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Stock Table (Read-Only) -->
+      <div class="bg-surface border border-outline-subtle rounded-md shadow-sm overflow-hidden">
+        <div class="px-gutter-lg py-gutter-md bg-surface-subtle border-b border-outline-subtle flex flex-wrap items-center justify-between gap-gutter-sm">
+          <span id="stock-count-label" class="font-label text-label-md text-on-surface tabular-nums">Showing verified store ledger entries</span>
+          <span class="font-body text-body-sm text-on-surface-muted">Rx = Schedule H / H1 Prescription Required</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead id="medicine-table-head" class="bg-surface-subtle border-b border-outline-subtle"></thead>
+            <tbody id="medicine-table-body" class="divide-y divide-outline-subtle"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Ask for a Particular Medicine (Call Store Direct Button) -->
+      <div class="bg-surface-mint border border-caduceus-green rounded-md p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md shadow-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">support_agent</span>
+          <div>
+            <p data-i18n="ask_med_title" class="font-headline text-title-md text-on-primary-container">Need a specific medicine or batch check?</p>
+            <p data-i18n="ask_med_sub" class="font-body text-body-sm text-on-surface-muted">Call our Registered Pharmacist directly at the store counter.</p>
+          </div>
+        </div>
+        <a id="ask-med-call-btn" href="tel:+915222614820" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-primary text-on-primary shadow-sm hover:bg-brand-teal transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+          <span data-i18n="ask_med_btn" class="font-label text-label-md">Ask for a particular medicine</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- PAGE 5: PRINT COUNTER POSTER -->
+    <section id="panel-poster" role="tabpanel" aria-labelledby="nav-tab-poster" hidden class="flex flex-col gap-gutter-lg">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md no-print">
+        <div>
+          <h2 class="font-headline text-headline-lg text-on-surface">Printable Statutory Counter Display Poster</h2>
+          <p class="font-body text-body-md text-on-surface-muted">Mandatory A4 counter display notice under UP FSDA Circular FSDA/OC/2026-27/3208.</p>
+        </div>
+        <button type="button" onclick="window.print()" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm bg-primary text-on-primary rounded-DEFAULT shadow-sm hover:bg-brand-teal">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">print</span>
+          <span class="font-label text-label-lg">Print Counter Poster</span>
+        </button>
+      </div>
+
+      <article id="printable-poster-card" class="bg-surface border-2 border-primary rounded-lg shadow-md p-gutter-xl max-w-3xl mx-auto w-full flex flex-col gap-gutter-lg">
+        <header class="text-center border-b border-outline-subtle pb-gutter-lg flex flex-col items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-primary text-display-lg" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">local_pharmacy</span>
+          <h3 id="poster-store-name" class="font-headline text-headline-lg text-on-surface">SHREE GANESH MEDICAL STORE</h3>
+          <p id="poster-store-addr" class="font-body text-body-md text-on-surface-muted">—</p>
+          <span class="font-label text-label-md px-gutter-md py-gutter-xs rounded-full bg-primary-container text-on-primary-container">UP FSDA Circular Ref: FSDA/OC/2026-27/3208</span>
+        </header>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div class="bg-surface-subtle p-gutter-md rounded-DEFAULT border border-outline-subtle">
+            <span class="font-label text-label-sm text-on-surface-muted">Form 20 Licence</span>
+            <p id="poster-f20" class="font-body text-title-md text-on-surface tabular-nums">—</p>
+          </div>
+          <div class="bg-surface-subtle p-gutter-md rounded-DEFAULT border border-outline-subtle">
+            <span class="font-label text-label-sm text-on-surface-muted">Form 21 Licence</span>
+            <p id="poster-f21" class="font-body text-title-md text-on-surface tabular-nums">—</p>
+          </div>
+          <div class="bg-surface-subtle p-gutter-md rounded-DEFAULT border border-outline-subtle">
+            <span class="font-label text-label-sm text-on-surface-muted">Registered Pharmacist</span>
+            <p id="poster-pharm-name" class="font-body text-title-md text-on-surface">—</p>
+          </div>
+          <div class="bg-surface-subtle p-gutter-md rounded-DEFAULT border border-outline-subtle">
+            <span class="font-label text-label-sm text-on-surface-muted">UPPC Registration</span>
+            <p id="poster-pharm-reg" class="font-body text-title-md text-on-surface tabular-nums">—</p>
+          </div>
+        </div>
+
+        <div class="bg-surface-mint border-2 border-caduceus-green rounded-md p-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-lg" style="background-image: radial-gradient(circle at top right, rgba(16,185,129,0.12), transparent 60%);">
+          <div class="flex flex-col gap-gutter-xs text-center sm:text-left">
+            <span class="inline-flex items-center gap-1 self-center sm:self-start px-2.5 py-0.5 rounded-full bg-primary text-on-primary text-label-sm font-label">SCAN TO VERIFY</span>
+            <h4 class="font-headline text-title-lg text-on-primary-container">Scan Counter QR for Weekly Stock &amp; Licences</h4>
+            <p class="font-body text-body-sm text-on-surface-muted">Public Disclosure Only • Zero Login • No Online Sales</p>
+            <p id="poster-url" class="font-mono text-body-sm text-primary break-all bg-surface px-2 py-1 rounded border border-outline-subtle mt-1"></p>
+          </div>
+          <div class="relative p-3 bg-surface border-2 border-brand-teal rounded-md shadow-sm flex items-center justify-center shrink-0">
+            <div id="poster-qr-code"></div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- PAGE 6: STORE LOCATION & CONTACT -->
+    <section id="panel-contact" role="tabpanel" aria-labelledby="nav-tab-contact" hidden class="flex flex-col gap-gutter-xl">
+      <div>
+        <h2 class="font-headline text-headline-lg text-on-surface">Store Location &amp; Statutory Contact</h2>
+        <p class="font-body text-body-md text-on-surface-muted">Licensed retail premises in Hazratganj, Lucknow &amp; UP FSDA citizen grievance helpline.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+        <article class="bg-surface border border-outline-subtle rounded-md shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+          <h3 class="font-headline text-title-lg text-on-surface">Licensed Premises</h3>
+          <div class="flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">location_on</span>
+            <p id="contact-address" class="font-body text-body-md text-on-surface">—</p>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">schedule</span>
+            <p id="contact-timings" class="font-body text-body-md text-on-surface tabular-nums">—</p>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">call</span>
+            <p id="contact-phone" class="font-body text-body-md text-on-surface tabular-nums">—</p>
+          </div>
+          <a id="contact-maps-btn" href="#" target="_blank" rel="noopener noreferrer" class="self-start inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm bg-primary text-on-primary rounded-DEFAULT hover:bg-brand-teal text-label-md font-label mt-1">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">map</span>
+            <span>View Store on Google Maps</span>
+          </a>
+        </article>
+
+        <article class="bg-surface-mint border border-caduceus-green rounded-md shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+          <h3 class="font-headline text-title-lg text-on-primary-container">UP FSDA Citizen Helpline</h3>
+          <p class="font-body text-body-md text-on-surface">
+            For drug quality verification, prescription compliance queries, or reporting discrepancies to the Food Safety &amp; Drug Administration, Uttar Pradesh:
+          </p>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-success text-title-lg" aria-hidden="true">support_agent</span>
+            <span class="font-headline text-title-md text-on-primary-container tabular-nums">FSDA UP Toll-Free: 1800-180-5533</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-surface border-t border-outline-subtle mt-auto">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+      <p class="font-body text-body-sm text-on-surface-muted">
+        © 2026 Shree Ganesh Medical Store, Hazratganj, Lucknow • UP FSDA Circular FSDA/OC/2026-27/3208 Tier 1 Public Transparency Portal
+      </p>
+      <div class="flex flex-wrap items-center gap-gutter-md">
+        <p class="font-label text-label-sm text-primary">Public Disclosure Only • Zero Online Sales</p>
+        <a href="admin.html" class="font-label text-label-sm text-on-surface-muted hover:text-primary underline decoration-dashed">
+          Admin Login
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- INTERACTIVE LICENCE CERTIFICATE MODAL -->
+  <div id="licence-modal" hidden class="fixed inset-0 z-50 bg-tertiary/60 backdrop-blur-sm flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="bg-surface border border-outline-subtle rounded-lg shadow-md max-w-2xl w-full p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
+      <header class="flex items-center justify-between border-b border-outline-subtle pb-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">verified</span>
+          <h3 id="modal-title" class="font-headline text-title-lg text-on-surface">Full Public Drug Licence Registration</h3>
+        </div>
+        <button type="button" onclick="closeLicenceModal()" aria-label="Close modal" class="inline-flex items-center justify-center p-gutter-sm bg-surface-subtle text-on-surface rounded-full border border-outline-subtle hover:bg-primary-container hover:text-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <div class="bg-surface-mint border-2 border-brand-teal rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="text-center border-b border-caduceus-green pb-gutter-sm">
+          <p class="font-label text-label-md text-on-primary-container uppercase">Food Safety &amp; Drug Administration, Uttar Pradesh (Lucknow Zone)</p>
+          <p class="font-headline text-title-md text-on-surface">Certificate of Retail Drug Licence (Forms 20 &amp; 21)</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div><span class="font-label text-label-sm text-on-surface-muted">Firm Name</span><p id="modal-firm" class="font-body text-body-md text-on-surface">—</p></div>
+          <div><span class="font-label text-label-sm text-on-surface-muted">Proprietor</span><p id="modal-prop" class="font-body text-body-md text-on-surface">—</p></div>
+          <div><span class="font-label text-label-sm text-on-surface-muted">Form 20 No.</span><p id="modal-f20" class="font-body text-body-md text-primary tabular-nums">—</p></div>
+          <div><span class="font-label text-label-sm text-on-surface-muted">Form 21 No.</span><p id="modal-f21" class="font-body text-body-md text-primary tabular-nums">—</p></div>
+          <div class="sm:col-span-2"><span class="font-label text-label-sm text-on-surface-muted">Appointed Pharmacist</span><p id="modal-pharm" class="font-body text-body-md text-on-surface tabular-nums">—</p></div>
+        </div>
+      </div>
+
+      <footer class="flex justify-end">
+        <button type="button" onclick="closeLicenceModal()" class="px-gutter-lg py-gutter-sm bg-primary text-on-primary rounded-DEFAULT hover:bg-brand-teal">
+          <span class="font-label text-label-lg">Close Preview</span>
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="icons.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
