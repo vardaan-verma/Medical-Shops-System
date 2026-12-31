@@ -14,7 +14,12 @@ class PharmacyHandler(SimpleHTTPRequestHandler):
         super().end_headers()
 
     def do_POST(self):
-        if self.path not in ("/api/save-stock", "/api/save-config"):
+        routes = {
+            "/api/save-stock": "stock.json",
+            "/api/save-config": "config.json",
+            "/api/save-documents": "documents.json",
+        }
+        if self.path not in routes:
             self.send_error(404, "Not Found")
             return
 
@@ -26,8 +31,7 @@ class PharmacyHandler(SimpleHTTPRequestHandler):
             self.send_error(400, "Invalid JSON")
             return
 
-        target = "stock.json" if self.path == "/api/save-stock" else "config.json"
-        target_path = os.path.join(ROOT_DIR, target)
+        target_path = os.path.join(ROOT_DIR, routes[self.path])
         with open(target_path, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
             f.write("\n")
