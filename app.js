@@ -172,8 +172,8 @@ function renderPosterQr() {
   if (typeof QRCode !== 'undefined') {
     new QRCode(qrEl, {
       text: window.location.href,
-      width: 132,
-      height: 132,
+      width: 172,
+      height: 172,
       colorDark: '#0F172A',
       colorLight: '#FFFFFF',
       correctLevel: QRCode.CorrectLevel.H
@@ -308,16 +308,17 @@ function renderSearchDropdown() {
 }
 
 function getStatusBadge(status) {
+  const base = 'inline-flex items-center justify-center whitespace-nowrap px-3 py-1 rounded-full font-label text-label-sm shrink-0 min-w-[92px] text-center';
   if (status === 'In Stock') {
-    return `<span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container border border-caduceus-green font-label text-label-sm">In Stock</span>`;
+    return `<span class="${base} bg-success-container text-on-success-container border border-caduceus-green">In Stock</span>`;
   }
   if (status === 'Low Stock') {
-    return `<span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container border border-brand-amber font-label text-label-sm">Low Stock</span>`;
+    return `<span class="${base} bg-warning-container text-on-warning-container border border-brand-amber">Low Stock</span>`;
   }
   if (status === 'Out of Stock') {
-    return `<span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-error-container text-on-error-container border border-error font-label text-label-sm">Out of Stock</span>`;
+    return `<span class="${base} bg-error-container text-on-error-container border border-error">Out of Stock</span>`;
   }
-  return `<span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-surface-subtle text-inactive border border-outline-subtle font-label text-label-sm">Inactive</span>`;
+  return `<span class="${base} bg-surface-subtle text-inactive border border-outline-subtle">Inactive</span>`;
 }
 
 function renderMedicines() {
@@ -336,7 +337,7 @@ function renderMedicines() {
         <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md">PTR</th>
         <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md">PTC</th>
         <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md">MRP</th>
-        <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md">Stock Status</th>
+        <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md text-center">Stock Status</th>
       </tr>`;
   } else {
     thead.innerHTML = `
@@ -346,7 +347,7 @@ function renderMedicines() {
         <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md">Generic Salt / Composition</th>
         <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md">Category</th>
         <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md">Pack / MRP</th>
-        <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md">Stock Status</th>
+        <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md text-center">Stock Status</th>
       </tr>`;
   }
 
@@ -379,7 +380,7 @@ function renderMedicines() {
             <td class="px-gutter-md py-gutter-md font-body text-body-sm tabular-nums">₹${Number(m.ptr || 0).toFixed(2)}</td>
             <td class="px-gutter-md py-gutter-md font-body text-body-sm tabular-nums">₹${Number(m.ptc || 0).toFixed(2)}</td>
             <td class="px-gutter-md py-gutter-md font-body text-title-md tabular-nums">₹${Number(m.mrp || 0).toFixed(2)}</td>
-            <td class="px-gutter-md py-gutter-md">${getStatusBadge(m.status)}</td>
+            <td class="px-gutter-md py-gutter-md text-center">${getStatusBadge(m.status)}</td>
           </tr>`;
       }
 
@@ -388,9 +389,9 @@ function renderMedicines() {
           <td class="px-gutter-md py-gutter-md">${rxBadge}</td>
           <td class="px-gutter-md py-gutter-md"><div class="flex items-center gap-gutter-sm">${iconHtml}<span class="font-body text-title-md text-on-surface">${brand}</span></div></td>
           <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-muted">${m.genericName || '—'}</td>
-          <td class="px-gutter-md py-gutter-md"><span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-surface-subtle border border-outline-subtle font-label text-label-sm text-on-surface-muted">${m.category}</span></td>
-          <td class="px-gutter-md py-gutter-md font-body text-body-sm text-on-surface tabular-nums">${m.packSize || ''} • ₹${Number(m.mrp || 0).toFixed(0)}</td>
-          <td class="px-gutter-md py-gutter-md">${getStatusBadge(m.status)}</td>
+          <td class="px-gutter-md py-gutter-md"><span class="inline-flex items-center whitespace-nowrap px-gutter-sm py-gutter-xs rounded-full bg-surface-subtle border border-outline-subtle font-label text-label-sm text-on-surface-muted">${m.category}</span></td>
+          <td class="px-gutter-md py-gutter-md font-body text-body-sm text-on-surface tabular-nums whitespace-nowrap">${m.packSize || ''} • ₹${Number(m.mrp || 0).toFixed(0)}</td>
+          <td class="px-gutter-md py-gutter-md text-center">${getStatusBadge(m.status)}</td>
         </tr>`;
     }).join('');
   }
