@@ -175,15 +175,15 @@ function switchStockSubtab(tab) {
   consBtn.setAttribute('aria-selected', String(!isAdd));
 
   if (isAdd) {
-    addBtn.classList.add('bg-primary', 'text-on-primary', 'shadow-sm');
-    addBtn.classList.remove('text-on-surface-muted');
-    consBtn.classList.remove('bg-primary', 'text-on-primary', 'shadow-sm');
-    consBtn.classList.add('text-on-surface-muted');
+    addBtn.classList.add('bg-primary/95', 'backdrop-blur-md', 'text-on-primary', 'shadow-md');
+    addBtn.classList.remove('text-on-surface-muted', 'hover:bg-surface/70');
+    consBtn.classList.remove('bg-primary/95', 'backdrop-blur-md', 'text-on-primary', 'shadow-md');
+    consBtn.classList.add('text-on-surface-muted', 'hover:bg-surface/70');
   } else {
-    consBtn.classList.add('bg-primary', 'text-on-primary', 'shadow-sm');
-    consBtn.classList.remove('text-on-surface-muted');
-    addBtn.classList.remove('bg-primary', 'text-on-primary', 'shadow-sm');
-    addBtn.classList.add('text-on-surface-muted');
+    consBtn.classList.add('bg-primary/95', 'backdrop-blur-md', 'text-on-primary', 'shadow-md');
+    consBtn.classList.remove('text-on-surface-muted', 'hover:bg-surface/70');
+    addBtn.classList.remove('bg-primary/95', 'backdrop-blur-md', 'text-on-primary', 'shadow-md');
+    addBtn.classList.add('text-on-surface-muted', 'hover:bg-surface/70');
   }
 }
 
@@ -298,6 +298,15 @@ function updateAddStockField(id, field, value) {
   } else {
     draft[field] = value;
   }
+}
+
+function stepAddStockQty(id, delta) {
+  const draft = addStockDrafts.get(id);
+  if (!draft) return;
+  const nextVal = Math.max(0, (Number(draft.qty) || 0) + delta);
+  draft.qty = nextVal;
+  const inputEl = document.getElementById(`qty-input-${id}`);
+  if (inputEl) inputEl.value = nextVal;
 }
 
 function clearAddStockSelections() {
@@ -451,8 +460,12 @@ function renderAddStockForms() {
               <input type="number" min="1" step="0.01" value="${draft.price}" oninput="updateAddStockField('${id}', 'price', this.value)" class="w-full px-gutter-sm py-gutter-xs bg-surface border border-outline rounded-DEFAULT text-body-sm" />
             </div>
             <div class="flex flex-col gap-gutter-xs">
-              <label class="font-label text-label-sm text-on-surface-muted">Initial Qty</label>
-              <input type="number" min="1" value="${draft.qty}" oninput="updateAddStockField('${id}', 'qty', this.value)" class="w-full px-gutter-sm py-gutter-xs bg-surface border border-outline rounded-DEFAULT text-body-sm" />
+              <label class="font-label text-label-sm text-primary font-semibold">Initial Total Qty</label>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="stepAddStockQty('${id}', -1)" aria-label="Decrease quantity" class="w-8 h-8 rounded-DEFAULT border border-outline bg-surface hover:bg-error-container hover:text-error font-bold flex items-center justify-center shrink-0">−</button>
+                <input id="qty-input-${id}" type="number" min="0" value="${draft.qty}" oninput="updateAddStockField('${id}', 'qty', this.value)" class="w-full px-2 py-gutter-xs bg-surface border border-brand-teal rounded-DEFAULT text-body-sm text-center font-bold tabular-nums" />
+                <button type="button" onclick="stepAddStockQty('${id}', 1)" aria-label="Increase quantity" class="w-8 h-8 rounded-DEFAULT border border-brand-teal bg-primary text-on-primary hover:bg-brand-teal font-bold flex items-center justify-center shrink-0">+</button>
+              </div>
             </div>
           </div>
         </div>`);
@@ -479,7 +492,7 @@ function renderAddStockForms() {
           </button>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-gutter-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-gutter-sm items-end">
           <div class="flex flex-col gap-gutter-xs md:col-span-2">
             <label class="font-label text-label-sm text-on-surface-muted">Batch Number</label>
             <input type="text" value="${draft.batchNo}" oninput="updateAddStockField('${med.id}', 'batchNo', this.value)" class="w-full px-gutter-sm py-gutter-xs bg-surface border border-outline rounded-DEFAULT text-body-sm" />
@@ -492,14 +505,16 @@ function renderAddStockForms() {
             <label class="font-label text-label-sm text-on-surface-muted">Expiry Date</label>
             <input type="month" value="${draft.expDate}" oninput="updateAddStockField('${med.id}', 'expDate', this.value)" class="w-full px-gutter-sm py-gutter-xs bg-surface border border-outline rounded-DEFAULT text-body-sm" />
           </div>
-          <div class="grid grid-cols-2 gap-gutter-xs">
-            <div class="flex flex-col gap-gutter-xs">
-              <label class="font-label text-label-sm text-on-surface-muted">MRP (₹)</label>
-              <input type="number" min="1" step="0.01" value="${draft.price}" oninput="updateAddStockField('${med.id}', 'price', this.value)" class="w-full px-gutter-sm py-gutter-xs bg-surface border border-outline rounded-DEFAULT text-body-sm" />
-            </div>
-            <div class="flex flex-col gap-gutter-xs">
-              <label class="font-label text-label-sm text-primary font-semibold">Total Present Qty</label>
-              <input type="number" min="0" value="${draft.qty}" oninput="updateAddStockField('${med.id}', 'qty', this.value)" class="w-full px-gutter-sm py-gutter-xs bg-surface border-2 border-brand-teal rounded-DEFAULT text-body-sm font-bold tabular-nums" />
+          <div class="flex flex-col gap-gutter-xs">
+            <label class="font-label text-label-sm text-on-surface-muted">MRP (₹)</label>
+            <input type="number" min="1" step="0.01" value="${draft.price}" oninput="updateAddStockField('${med.id}', 'price', this.value)" class="w-full px-gutter-sm py-gutter-xs bg-surface border border-outline rounded-DEFAULT text-body-sm" />
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label class="font-label text-label-sm text-primary font-semibold">Total Present Qty</label>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="stepAddStockQty('${med.id}', -1)" aria-label="Subtract quantity" class="w-8 h-8 rounded-DEFAULT border border-outline bg-surface hover:bg-error-container hover:text-error font-bold flex items-center justify-center shrink-0">−</button>
+              <input id="qty-input-${med.id}" type="number" min="0" value="${draft.qty}" oninput="updateAddStockField('${med.id}', 'qty', this.value)" class="w-full px-2 py-gutter-xs bg-surface border-2 border-brand-teal rounded-DEFAULT text-body-sm text-center font-bold tabular-nums" />
+              <button type="button" onclick="stepAddStockQty('${med.id}', 1)" aria-label="Add quantity" class="w-8 h-8 rounded-DEFAULT border border-brand-teal bg-primary text-on-primary hover:bg-brand-teal font-bold flex items-center justify-center shrink-0">+</button>
             </div>
           </div>
         </div>

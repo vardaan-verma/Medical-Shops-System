@@ -267,12 +267,12 @@
           <h2 class="font-headline text-headline-md text-on-surface">Update Stock &amp; Daily Consumption</h2>
           <p class="font-body text-body-sm text-on-surface-muted">Use <strong>Update Stock</strong> to set total stock levels (add or reduce) &amp; create new medicines, or <strong>Daily Consumption</strong> to deduct items sold today.</p>
         </div>
-        <div class="inline-flex flex-wrap p-gutter-xs bg-surface-subtle border border-outline-subtle rounded-md gap-gutter-xs" role="tablist">
-          <button id="subtab-add-stock" type="button" role="tab" aria-selected="true" onclick="switchStockSubtab('add')" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-DEFAULT bg-primary text-on-primary shadow-sm transition-colors">
+        <div class="inline-flex flex-wrap p-1.5 bg-surface-subtle/70 backdrop-blur-md border border-outline-subtle rounded-full gap-1.5 shadow-inner" role="tablist">
+          <button id="subtab-add-stock" type="button" role="tab" aria-selected="true" onclick="switchStockSubtab('add')" class="inline-flex items-center gap-gutter-xs px-5 py-2.5 rounded-full bg-primary/95 backdrop-blur-md text-on-primary shadow-md transition-all">
             <span class="material-symbols-outlined text-title-md">edit_square</span>
             <span class="font-label text-label-lg">Update Stock</span>
           </button>
-          <button id="subtab-consumption" type="button" role="tab" aria-selected="false" onclick="switchStockSubtab('consumption')" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-DEFAULT text-on-surface-muted hover:text-on-surface transition-colors">
+          <button id="subtab-consumption" type="button" role="tab" aria-selected="false" onclick="switchStockSubtab('consumption')" class="inline-flex items-center gap-gutter-xs px-5 py-2.5 rounded-full text-on-surface-muted hover:bg-surface/70 hover:text-on-surface backdrop-blur-sm transition-all">
             <span class="material-symbols-outlined text-title-md">point_of_sale</span>
             <span class="font-label text-label-lg">Daily Consumption</span>
           </button>
