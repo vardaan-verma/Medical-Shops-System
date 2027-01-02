@@ -5,14 +5,36 @@ let currentCategory = 'All';
 
 async function initPortal() {
   try {
-    const [cfgRes, stkRes, docRes] = await Promise.all([
-      fetch('config.json', { cache: 'no-store' }),
-      fetch('stock.json', { cache: 'no-store' }),
-      fetch('documents.json', { cache: 'no-store' })
-    ]);
-    const serverConfig = await cfgRes.json();
-    const serverStock = await stkRes.json();
-    const serverDocs = await docRes.json();
+    const cfgRes = await fetch('config.json', { cache: 'no-store' });
+    const staticConfig = await cfgRes.json();
+    const apiBase = (localStorage.getItem('fsda_api_base') || staticConfig.apiBaseUrl || '').replace(/\/+$/, '');
+
+    let serverConfig = staticConfig;
+    let serverStock = null;
+    let serverDocs = null;
+
+    if (apiBase) {
+      try {
+        const portalRes = await fetch(`${apiBase}/api/portal`, { cache: 'no-store' });
+        if (portalRes.ok) {
+          const bundle = await portalRes.json();
+          if (bundle.config && bundle.config.store) serverConfig = bundle.config;
+          if (bundle.stock && bundle.stock.medicines) serverStock = bundle.stock;
+          if (bundle.documents) serverDocs = bundle.documents;
+        }
+      } catch (apiErr) {
+        console.warn('Render backend unreachable, falling back to static JSON:', apiErr);
+      }
+    }
+
+    if (!serverStock || !serverDocs) {
+      const [stkRes, docRes] = await Promise.all([
+        fetch('stock.json', { cache: 'no-store' }),
+        fetch('documents.json', { cache: 'no-store' })
+      ]);
+      if (!serverStock) serverStock = await stkRes.json();
+      if (!serverDocs) serverDocs = await docRes.json();
+    }
 
     const localConfig = JSON.parse(localStorage.getItem('fsda_demo_config') || 'null');
     const localStock = JSON.parse(localStorage.getItem('fsda_demo_stock') || 'null');

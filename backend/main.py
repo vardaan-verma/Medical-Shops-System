@@ -1,0 +1,210 @@
+"""FastAPI backend for UP FSDA Pharmacy Portal & Marg ERP Stock Report Analyzer (Render-ready)."""
+
+from __future__ import annotations
+
+import json
+import os
+import time
+from datetime import datetime, timedelta, timezone
+from typing import Any
+
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
+
+from marg_parser import analyze_marg_diff, parse_stock_file
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_DIR = os.path.join(BASE_DIR, "data")
+os.makedirs(DATA_DIR, exist_ok=True)
+
+ADMIN_USER = os.getenv("ADMIN_USER", "admin_1")
+ADMIN_PASS = os.getenv("ADMIN_PASS", "7017")
+IST = timezone(timedelta(hours=5, minutes=30))
+
+app = FastAPI(title="UP FSDA Pharmacy Compliance API", version="1.0.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+def ist_timestamp() -> str:
+    return datetime.now(IST).strftime("%d %b %Y, %I:%M %p IST")
+
+
+def _data_path(filename: str) -> str:
+    return os.path.join(DATA_DIR, filename)
+
+
+def _read_json(filename: str, fallback: dict[str, Any]) -> dict[str, Any]:
+    path = _data_path(filename)
+    if not os.path.exists(path):
+        _write_json(filename, fallback)
+        return fallback
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _write_json(filename: str, data: dict[str, Any]) -> None:
+    path = _data_path(filename)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+
+@app.get("/api/health")
+def health() -> dict[str, Any]:
+    return {"ok": True, "service": "up-fsda-pharmacy-backend", "timeIST": ist_timestamp()}
+
+
+@app.post("/api/login")
+async def login(request: Request) -> dict[str, Any]:
+    body = await request.json()
+    uid = str(body.get("userId", "")).strip()
+    pwd = str(body.get("password", ""))
+    if uid == ADMIN_USER and pwd == ADMIN_PASS:
+        return {"ok": True, "user": uid}
+    raise HTTPException(status_code=401, detail="Invalid User ID or Password")
+
+
+@app.get("/api/portal")
+def get_portal_bundle() -> dict[str, Any]:
+    config = _read_json("config.json", {})
+    stock = _read_json("stock.json", {"lastUpdatedIST": ist_timestamp(), "medicines": []})
+    docs = _read_json("documents.json", {"savedAt": 0, "documents": []})
+    sales = _read_json("sales.json", {"sales": []})
+    return {
+        "config": config,
+        "stock": stock,
+        "documents": docs,
+        "sales": sales,
+    }
+
+
+@app.get("/api/stock")
+def get_stock() -> dict[str, Any]:
+    return _read_json("stock.json", {"lastUpdatedIST": ist_timestamp(), "medicines": []})
+
+
+@app.post("/api/save-stock")
+async def save_stock(request: Request) -> dict[str, Any]:
+    data = await request.json()
+    if "medicines" not in data or not isinstance(data["medicines"], list):
+        raise HTTPException(status_code=400, detail="Invalid stock payload")
+    data["lastUpdatedIST"] = data.get("lastUpdatedIST") or ist_timestamp()
+    data["savedAt"] = int(time.time() * 1000)
+    _write_json("stock.json", data)
+    return {"ok": True, "stock": data}
+
+
+@app.get("/api/config")
+def get_config() -> dict[str, Any]:
+    return _read_json("config.json", {})
+
+
+@app.post("/api/save-config")
+async def save_config(request: Request) -> dict[str, Any]:
+    data = await request.json()
+    data["savedAt"] = int(time.time() * 1000)
+    _write_json("config.json", data)
+    return {"ok": True, "config": data}
+
+
+@app.get("/api/documents")
+def get_documents() -> dict[str, Any]:
+    return _read_json("documents.json", {"savedAt": 0, "documents": []})
+
+
+@app.post("/api/save-documents")
+async def save_documents(request: Request) -> dict[str, Any]:
+    data = await request.json()
+    data["savedAt"] = int(time.time() * 1000)
+    _write_json("documents.json", data)
+    return {"ok": True, "documents": data}
+
+
+@app.get("/api/sales")
+def get_sales() -> dict[str, Any]:
+    return _read_json("sales.json", {"sales": []})
+
+
+@app.post("/api/sales")
+async def save_sales(request: Request) -> dict[str, Any]:
+    data = await request.json()
+    _write_json("sales.json", {"sales": data.get("sales", [])})
+    return {"ok": True}
+
+
+@app.post("/api/marg/analyze")
+async def analyze_marg_report(file: UploadFile = File(...)) -> dict[str, Any]:
+    content = await file.read()
+    if not content:
+        raise HTTPException(status_code=400, detail="Uploaded file is empty")
+    try:
+        imported_rows = parse_stock_file(file.filename or "report.csv", content)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    current_stock = _read_json("stock.json", {"lastUpdatedIST": ist_timestamp(), "medicines": []})
+    analysis = analyze_marg_diff(current_stock.get("medicines", []), imported_rows)
+    return {"ok": True, "filename": file.filename, **analysis}
+
+
+@app.post("/api/marg/apply")
+async def apply_marg_report(file: UploadFile = File(...)) -> dict[str, Any]:
+    content = await file.read()
+    if not content:
+        raise HTTPException(status_code=400, detail="Uploaded file is empty")
+    try:
+        imported_rows = parse_stock_file(file.filename or "report.csv", content)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    current_stock = _read_json("stock.json", {"lastUpdatedIST": ist_timestamp(), "medicines": []})
+    analysis = analyze_marg_diff(current_stock.get("medicines", []), imported_rows)
+
+    updated_stock = {
+        **current_stock,
+        "lastUpdatedIST": ist_timestamp(),
+        "savedAt": int(time.time() * 1000),
+        "lastMargImport": {
+            "filename": file.filename,
+            "importedAtIST": ist_timestamp(),
+            "summary": analysis["summary"],
+        },
+        "medicines": analysis["mergedMedicines"],
+    }
+    _write_json("stock.json", updated_stock)
+    return {"ok": True, "summary": analysis["summary"], "stock": updated_stock}
+
+
+@app.get("/api/marg/sample-csv")
+def download_sample_marg_csv() -> Response:
+    sample = "\n".join([
+        "SHREE GANESH MEDICAL STORE - MARG ERP 9+ STOCK STATEMENT",
+        "Stock Valuation Report As On 02-01-2027",
+        "",
+        "Item Name,Company,Salt,Pack,Batch No,Exp Date,Cl. Qty,PTR,MRP",
+        "Dolo 650,Micro Labs Ltd,Paracetamol IP 650mg,Strip of 15,DL2609B,08/28,85,24.50,34.00",
+        "Augmentin 625 Duo,GlaxoSmithKline,Amoxycillin 500mg + Clavulanic Acid 125mg,Strip of 10,AG2608C,09/27,42,162.00,223.00",
+        "Glycomet-GP 2,USV Pvt Ltd,Glimepiride 2mg + Metformin 500mg SR,Strip of 15,GL2610A,02/27,18,148.00,208.00",
+        "Mixtard 30 HM Penfill,Novo Nordisk,Human Insulin 30/70 100 IU/ml,3ml Cartridge,MX2611D,06/27,12,290.00,385.00",
+        "Pantocid DSR Capsule,Sun Pharma,Pantoprazole 40mg + Domperidone 30mg,Strip of 15,PN2612E,11/28,36,152.00,218.00",
+    ])
+    return Response(
+        content=sample,
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="marg-erp-weekly-stock-sample.csv"'},
+    )
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    port = int(os.getenv("PORT", "8000"))
+    uvicorn.run("main:app", host="0.0.0.0", port=port, reload=False)

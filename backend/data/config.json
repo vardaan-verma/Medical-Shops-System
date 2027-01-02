@@ -1,0 +1,43 @@
+{
+  "hospitalPharmacyMode": false,
+  "store": {
+    "tradeName": "SHREE GANESH MEDICAL STORE",
+    "tradeNameHi": "श्री गणेश मेडिकल स्टोर",
+    "subtitle": "Retail Chemists & Druggists • Hazratganj, Lucknow | Estd. 1998",
+    "subtitleHi": "खुदरा केमिस्ट और ड्रगिस्ट • हज़रतगंज, लखनऊ | स्थापित 1998",
+    "legalFirmName": "Shree Ganesh Medical Store",
+    "proprietorName": "Dr. Ramesh Chandra Gupta",
+    "proprietorAddress": "14/2, Vidhan Sabha Marg, Hazratganj, Lucknow, UP - 226001",
+    "premisesAddress": "Shop No. 12, Ground Floor, Halwasiya Market, Hazratganj, Lucknow, UP - 226001",
+    "pinCode": "226001",
+    "googleMapsUrl": "https://maps.google.com/?q=Halwasiya+Market,Hazratganj,Lucknow,226001",
+    "phone": "+91 522 261 4820",
+    "emergencyPhone": "+91 98390 54321",
+    "timings": "Mon – Sat: 09:00 AM – 09:00 PM | Sun: Closed",
+    "openHour": 9.0,
+    "closeHour": 21.0
+  },
+  "licences": {
+    "form20": "UP/LKO/20/14582",
+    "form21": "UP/LKO/21/14583",
+    "form20B": "UP/LKO/20B/14584",
+    "form21B": "UP/LKO/21B/14585",
+    "issueDate": "14 May 2021",
+    "validityDate": "13 May 2026 (Renewed & Current)",
+    "licensingAuthority": "Drug Licensing Authority, FSDA, Lucknow Zone, Uttar Pradesh"
+  },
+  "pharmacist": {
+    "name": "Mr. Amit Kumar Sharma, R.Ph.",
+    "roleTitle": "Chief Dispensing & Supervising Pharmacist",
+    "uppcRegNumber": "UPPC-74921",
+    "qualification": "B.Pharm (Bachelor of Pharmacy), KGMU Batch of 2016",
+    "validityStatus": "Valid until: 31 Dec 2029 • Active",
+    "dutyHours": "09:00 AM – 09:00 PM (Monday to Saturday)",
+    "photoUrl": "images/pharmacist.jpg"
+  },
+  "compliance": {
+    "circularRef": "FSDA/OC/2026-27/3208",
+    "effectiveDate": "1 Nov 2026",
+    "helpline": "1800-180-5533"
+  }
+}

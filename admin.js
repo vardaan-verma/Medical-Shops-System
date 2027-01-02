@@ -73,16 +73,46 @@ async function initAdmin() {
   checkAdminAuth();
 }
 
+let pendingMargAnalysis = null;
+
+function getApiBase() {
+  const fromStore = localStorage.getItem('fsda_api_base');
+  const fromCfg = adminConfig && adminConfig.apiBaseUrl;
+  return (fromStore !== null ? fromStore : (fromCfg || '')).trim().replace(/\/+$/, '');
+}
+
 async function loadAdminData() {
   try {
-    const [cfgRes, stkRes, docRes] = await Promise.all([
-      fetch('config.json', { cache: 'no-store' }),
-      fetch('stock.json', { cache: 'no-store' }),
-      fetch('documents.json', { cache: 'no-store' })
-    ]);
-    const serverConfig = await cfgRes.json();
-    const serverStock = await stkRes.json();
-    const serverDocs = await docRes.json();
+    const cfgRes = await fetch('config.json', { cache: 'no-store' });
+    const staticConfig = await cfgRes.json();
+    const apiBase = (localStorage.getItem('fsda_api_base') || staticConfig.apiBaseUrl || '').trim().replace(/\/+$/, '');
+
+    let serverConfig = staticConfig;
+    let serverStock = null;
+    let serverDocs = null;
+
+    if (apiBase) {
+      try {
+        const portalRes = await fetch(`${apiBase}/api/portal`, { cache: 'no-store' });
+        if (portalRes.ok) {
+          const bundle = await portalRes.json();
+          if (bundle.config && bundle.config.store) serverConfig = bundle.config;
+          if (bundle.stock && bundle.stock.medicines) serverStock = bundle.stock;
+          if (bundle.documents) serverDocs = bundle.documents;
+        }
+      } catch (apiErr) {
+        console.warn('Backend unreachable, using static JSON fallback:', apiErr);
+      }
+    }
+
+    if (!serverStock || !serverDocs) {
+      const [stkRes, docRes] = await Promise.all([
+        fetch('stock.json', { cache: 'no-store' }),
+        fetch('documents.json', { cache: 'no-store' })
+      ]);
+      if (!serverStock) serverStock = await stkRes.json();
+      if (!serverDocs) serverDocs = await docRes.json();
+    }
 
     const localConfig = JSON.parse(localStorage.getItem('fsda_demo_config') || 'null');
     const localStock = JSON.parse(localStorage.getItem('fsda_demo_stock') || 'null');
@@ -106,6 +136,8 @@ async function loadAdminData() {
 
 function populateAll() {
   document.getElementById('adminLastUpdated').textContent = adminStock.lastUpdatedIST;
+  const apiEl = document.getElementById('editApiBaseUrl');
+  if (apiEl) apiEl.value = getApiBase();
   document.getElementById('hospitalModeToggle').checked = Boolean(adminConfig.hospitalPharmacyMode);
   document.getElementById('editTradeName').value = adminConfig.store.tradeName || '';
   document.getElementById('editLegalName').value = adminConfig.store.legalFirmName || '';
@@ -207,7 +239,8 @@ function saveStockState() {
   adminStock.lastUpdatedIST = getISTTimestamp();
   adminStock.savedAt = Date.now();
   localStorage.setItem('fsda_demo_stock', JSON.stringify(adminStock));
-  fetch('/api/save-stock', {
+  const apiBase = getApiBase();
+  fetch(`${apiBase}/api/save-stock`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(adminStock)
@@ -219,7 +252,8 @@ function saveStockState() {
 function saveDocsState() {
   const payload = { savedAt: Date.now(), documents: adminDocs };
   localStorage.setItem('fsda_demo_docs', JSON.stringify(payload));
-  fetch('/api/save-documents', {
+  const apiBase = getApiBase();
+  fetch(`${apiBase}/api/save-documents`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload)
@@ -799,36 +833,218 @@ function confirmNoChange() {
   showToast('Weekly stock timestamp updated (IST)!');
 }
 
-document.getElementById('csvFileInput').addEventListener('change', (e) => {
+document.getElementById('margFileInput').addEventListener('change', async (e) => {
   const file = e.target.files[0];
   if (!file) return;
+  const statusEl = document.getElementById('margStatusText');
+  statusEl.textContent = `Analyzing "${file.name}"...`;
+
+  const apiBase = getApiBase();
+  if (apiBase) {
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch(`${apiBase}/api/marg/analyze`, { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Marg analysis failed');
+      pendingMargAnalysis = data;
+      renderMargAnalysisPreview(data);
+      statusEl.textContent = `Analyzed via Render backend: "${file.name}"`;
+      return;
+    } catch (err) {
+      if (file.name.toLowerCase().endsWith('.xlsx') || file.name.toLowerCase().endsWith('.xlsm')) {
+        statusEl.textContent = `Error: ${err.message}`;
+        showToast('Excel (.xlsx) requires Render backend URL in Settings.');
+        return;
+      }
+    }
+  }
+
+  // Fallback client-side Marg CSV analyzer when running statically without Render
+  if (file.name.toLowerCase().endsWith('.xlsx') || file.name.toLowerCase().endsWith('.xlsm')) {
+    statusEl.textContent = 'Connect your Render Backend URL in Settings to analyze .xlsx Excel files (or upload .csv).';
+    showToast('Connect Render Backend URL for .xlsx support!');
+    return;
+  }
+
   const reader = new FileReader();
   reader.onload = (evt) => {
-    const lines = evt.target.result.split(/\r?\n/).filter(l => l.trim());
-    if (lines.length < 2) { showToast('CSV file appears empty.'); return; }
-    const parsed = [];
-    for (let i = 1; i < lines.length; i++) {
-      const cols = lines[i].split(',').map(c => c.trim().replace(/^"|"$/g, ''));
-      if (!cols[0]) continue;
-      const qty = parseInt(cols[10], 10) || 20;
-      parsed.push({
-        id: 'csv_' + i, rx: true, name: cols[0], category: cols[1] || 'Tablets & Capsules',
-        packSize: cols[2] || 'Strip of 10', status: cols[3] || computeStatus(qty),
-        brandName: cols[4] || cols[0], genericName: cols[5] || '', manufacturer: cols[6] || '',
-        ptr: parseFloat(cols[7]) || 0, ptc: parseFloat(cols[8]) || 0, mrp: parseFloat(cols[9]) || 0,
-        qty, batchNo: cols[11] || 'CSV-01', mfgDate: cols[12] || '2026-01', expiryDate: cols[13] || '2028-01'
-      });
+    try {
+      const analysis = analyzeMargCsvLocally(evt.target.result);
+      pendingMargAnalysis = analysis;
+      renderMargAnalysisPreview(analysis);
+      statusEl.textContent = `Analyzed locally: "${file.name}"`;
+    } catch (err) {
+      statusEl.textContent = err.message;
+      showToast(err.message);
     }
-    adminStock.medicines = parsed;
-    saveStockState();
-    document.getElementById('csvPreviewInfo').textContent = `Loaded ${parsed.length} medicines from "${file.name}"!`;
-    showToast(`Imported ${parsed.length} medicines!`);
   };
   reader.readAsText(file);
 });
 
+function analyzeMargCsvLocally(text) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim());
+  const rows = lines.map(l => l.split(',').map(c => c.trim().replace(/^"|"$/g, '')));
+  let headerIdx = 0;
+  let nameCol = -1, qtyCol = -1, batchCol = -1, expCol = -1, mrpCol = -1, ptrCol = -1, mfgCol = -1, saltCol = -1, packCol = -1;
+
+  for (let i = 0; i < Math.min(rows.length, 15); i++) {
+    const r = rows[i].map(c => c.toLowerCase());
+    const nIdx = r.findIndex(c => ['item name', 'product name', 'particulars', 'name', 'brand name', 'item'].includes(c));
+    if (nIdx !== -1) {
+      headerIdx = i;
+      nameCol = nIdx;
+      qtyCol = r.findIndex(c => ['cl. qty', 'cl qty', 'closing qty', 'closing stock', 'qty', 'stock', 'bal qty', 'balance'].includes(c));
+      batchCol = r.findIndex(c => ['batch', 'batch no', 'batch no.', 'b.no'].includes(c));
+      expCol = r.findIndex(c => ['exp', 'expiry', 'exp date', 'expiry date'].includes(c));
+      mrpCol = r.findIndex(c => ['mrp', 'm.r.p.', 'm.r.p'].includes(c));
+      ptrCol = r.findIndex(c => ['ptr', 'p.rate', 'purchase rate'].includes(c));
+      mfgCol = r.findIndex(c => ['company', 'mfg', 'manufacturer'].includes(c));
+      saltCol = r.findIndex(c => ['salt', 'composition', 'generic'].includes(c));
+      packCol = r.findIndex(c => ['pack', 'packing', 'pack size'].includes(c));
+      break;
+    }
+  }
+  if (nameCol === -1) throw new Error('Could not locate Item Name header in Marg CSV.');
+
+  const existingByKey = new Map();
+  (adminStock.medicines || []).forEach(m => {
+    existingByKey.set((m.brandName || m.name || '').trim().toLowerCase(), { ...m });
+  });
+
+  const updatedItems = [];
+  const newItems = [];
+  const nearExpiryAlerts = [];
+  let unchangedCount = 0;
+
+  for (let i = headerIdx + 1; i < rows.length; i++) {
+    const r = rows[i];
+    const name = (r[nameCol] || '').trim();
+    if (!name || ['total', 'grand total'].includes(name.toLowerCase())) continue;
+    const key = name.toLowerCase();
+    const qty = qtyCol >= 0 ? Math.max(0, parseInt(r[qtyCol], 10) || 0) : 0;
+    const batchNo = batchCol >= 0 ? (r[batchCol] || 'MARG-26') : 'MARG-26';
+    const rawExp = expCol >= 0 ? (r[expCol] || '2028-06') : '2028-06';
+    const expMatch = rawExp.match(/^(\d{1,2})\/(\d{2,4})$/);
+    const expiryDate = expMatch ? `${expMatch[2].length === 2 ? '20' + expMatch[2] : expMatch[2]}-${expMatch[1].padStart(2, '0')}` : rawExp;
+    const mrp = mrpCol >= 0 ? (parseFloat(r[mrpCol]) || 0) : 0;
+    const ptr = ptrCol >= 0 ? (parseFloat(r[ptrCol]) || 0) : Number((mrp * 0.78).toFixed(2));
+    const manufacturer = mfgCol >= 0 ? (r[mfgCol] || '') : '';
+    const genericName = saltCol >= 0 ? (r[saltCol] || '') : '';
+    const packSize = packCol >= 0 ? (r[packCol] || 'Strip of 10') : 'Strip of 10';
+
+    if (isNearExpiry(expiryDate)) nearExpiryAlerts.push({ name, batchNo, expiryDate, qty });
+
+    if (existingByKey.has(key)) {
+      const old = existingByKey.get(key);
+      const oldQty = Number(old.qty) || 0;
+      const merged = { ...old, qty, status: computeStatus(qty), batchNo, expiryDate };
+      if (mrp > 0) { merged.mrp = mrp; merged.ptr = ptr; merged.ptc = Number((mrp * 0.9).toFixed(2)); }
+      if (genericName) merged.genericName = genericName;
+      if (manufacturer) merged.manufacturer = manufacturer;
+      existingByKey.set(key, merged);
+      if (qty !== oldQty || batchNo !== old.batchNo || expiryDate !== old.expiryDate) {
+        updatedItems.push({ name, oldQty, newQty: qty, delta: qty - oldQty, batchNo, expiryDate, mrp: merged.mrp });
+      } else {
+        unchangedCount++;
+      }
+    } else {
+      const newMed = {
+        id: 'marg_' + Date.now() + '_' + i, rx: true, name, brandName: name,
+        genericName: genericName || 'Generic Formulation', manufacturer: manufacturer || 'Standard Pharma',
+        category: 'Tablets & Capsules', packSize, batchNo, mfgDate: '2026-06', expiryDate,
+        qty, status: computeStatus(qty), ptr, ptc: Number((mrp * 0.9).toFixed(2)), mrp
+      };
+      existingByKey.set(key, newMed);
+      newItems.push({ name, qty, batchNo, expiryDate, mrp });
+    }
+  }
+
+  return {
+    summary: {
+      totalInReport: updatedItems.length + newItems.length + unchangedCount,
+      updatedCount: updatedItems.length,
+      newCount: newItems.length,
+      unchangedCount,
+      nearExpiryCount: nearExpiryAlerts.length
+    },
+    updatedItems,
+    newItems,
+    nearExpiryAlerts,
+    mergedMedicines: Array.from(existingByKey.values())
+  };
+}
+
+function renderMargAnalysisPreview(data) {
+  const s = data.summary || {};
+  document.getElementById('margStatTotal').textContent = s.totalInReport || 0;
+  document.getElementById('margStatUpdated').textContent = s.updatedCount || 0;
+  document.getElementById('margStatNew').textContent = s.newCount || 0;
+  document.getElementById('margStatExpiry').textContent = s.nearExpiryCount || 0;
+
+  const rows = [];
+  (data.updatedItems || []).forEach(u => {
+    const deltaStr = u.delta >= 0 ? `+${u.delta}` : `${u.delta}`;
+    const deltaColor = u.delta >= 0 ? 'text-success' : 'text-error';
+    rows.push(`
+      <tr>
+        <td class="px-3 py-2 font-semibold">${u.name}</td>
+        <td class="px-3 py-2 tabular-nums">${u.oldQty} &rarr; <strong>${u.newQty}</strong> <span class="${deltaColor} font-bold">(${deltaStr})</span></td>
+        <td class="px-3 py-2 tabular-nums">${u.batchNo} • ${u.expiryDate}</td>
+        <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-semibold">Updated</span></td>
+      </tr>`);
+  });
+  (data.newItems || []).forEach(n => {
+    rows.push(`
+      <tr>
+        <td class="px-3 py-2 font-semibold">${n.name}</td>
+        <td class="px-3 py-2 tabular-nums"><strong>${n.qty} units</strong></td>
+        <td class="px-3 py-2 tabular-nums">${n.batchNo} • ${n.expiryDate}</td>
+        <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-semibold">New Entry</span></td>
+      </tr>`);
+  });
+  if (rows.length === 0) {
+    rows.push('<tr><td colspan="4" class="px-3 py-3 text-center text-on-surface-muted">All items in this Marg report already match current stock.</td></tr>');
+  }
+  document.getElementById('margPreviewBody').innerHTML = rows.join('');
+  document.getElementById('margAnalysisBox').hidden = false;
+}
+
+function discardMargAnalysis() {
+  pendingMargAnalysis = null;
+  document.getElementById('margAnalysisBox').hidden = true;
+  document.getElementById('margFileInput').value = '';
+  document.getElementById('margStatusText').textContent = '';
+}
+
+function applyMargAnalysis() {
+  if (!pendingMargAnalysis || !pendingMargAnalysis.mergedMedicines) return;
+  adminStock.medicines = pendingMargAnalysis.mergedMedicines;
+  saveStockState();
+  discardMargAnalysis();
+  showToast('Marg weekly stock report applied & synced!');
+}
+
+function downloadSampleMargCsv() {
+  const csv = [
+    'SHREE GANESH MEDICAL STORE - MARG ERP 9+ STOCK STATEMENT',
+    'Stock Valuation Report As On 02-01-2027',
+    '',
+    'Item Name,Company,Salt,Pack,Batch No,Exp Date,Cl. Qty,PTR,MRP',
+    'Dolo 650,Micro Labs Ltd,Paracetamol IP 650mg,Strip of 15,DL2609B,08/28,85,24.50,34.00',
+    'Augmentin 625 Duo,GlaxoSmithKline,Amoxycillin 500mg + Clavulanic Acid 125mg,Strip of 10,AG2608C,09/27,42,162.00,223.00',
+    'Glycomet-GP 2,USV Pvt Ltd,Glimepiride 2mg + Metformin 500mg SR,Strip of 15,GL2610A,02/27,18,148.00,208.00',
+    'Mixtard 30 HM Penfill,Novo Nordisk,Human Insulin 30/70 100 IU/ml,3ml Cartridge,MX2611D,06/27,12,290.00,385.00',
+    'Pantocid DSR Capsule,Sun Pharma,Pantoprazole 40mg + Domperidone 30mg,Strip of 15,PN2612E,11/28,36,152.00,218.00'
+  ].join('\n');
+  triggerDownload(csv, 'marg-erp-weekly-stock-sample.csv', 'text/csv');
+}
+
 document.getElementById('adminDetailsForm').addEventListener('submit', (e) => {
   e.preventDefault();
+  const apiUrlVal = (document.getElementById('editApiBaseUrl').value || '').trim().replace(/\/+$/, '');
+  localStorage.setItem('fsda_api_base', apiUrlVal);
+  adminConfig.apiBaseUrl = apiUrlVal;
   adminConfig.hospitalPharmacyMode = document.getElementById('hospitalModeToggle').checked;
   adminConfig.store.tradeName = document.getElementById('editTradeName').value.trim();
   adminConfig.store.legalFirmName = document.getElementById('editLegalName').value.trim();
@@ -841,22 +1057,14 @@ document.getElementById('adminDetailsForm').addEventListener('submit', (e) => {
 
   adminConfig.savedAt = Date.now();
   localStorage.setItem('fsda_demo_config', JSON.stringify(adminConfig));
-  fetch('/api/save-config', {
+  const apiBase = getApiBase();
+  fetch(`${apiBase}/api/save-config`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(adminConfig)
   }).catch(() => {});
-  showToast('Store & Licence details saved to Live Portal!');
+  showToast('Settings & Render Backend URL saved!');
 });
-
-function downloadSampleCsv() {
-  const csv = [
-    'Name,Category,PackSize,Status,BrandName,GenericName,Manufacturer,PTR,PTC,MRP,Qty,BatchNo,MfgDate,ExpiryDate',
-    'Dolo 650,Tablets & Capsules,Strip of 15,In Stock,Dolo 650,Paracetamol IP 650mg,Micro Labs Ltd,24.50,30.00,34.00,50,DL2604A,2026-04,2028-03',
-    'Augmentin 625 Duo,Tablets & Capsules,Strip of 10,In Stock,Augmentin 625 Duo,Amoxycillin 500mg + Clavulanic Acid 125mg,GSK,162.00,195.00,223.00,25,AG2602B,2026-02,2027-08'
-  ].join('\n');
-  triggerDownload(csv, 'sample-stock-marg-tally.csv', 'text/csv');
-}
 
 function downloadJson(type) {
   const data = type === 'config' ? adminConfig : adminStock;
