@@ -146,6 +146,49 @@ function buildSsrStockSummaryHtml(config, stock) {
   </section>`;
 }
 
+function buildVisibleHomeDirectoryHtml(config, stock) {
+  const s = config.store || {};
+  const meds = stock.medicines || [];
+
+  const pillsHtml = meds.map(m => {
+    const brand = m.brandName || m.name || '';
+    const medType = m.medType || (m.rx ? 'Rx' : 'OTC');
+    const status = m.status || 'Unknown';
+    const badgeCls =
+      status === 'In Stock'
+        ? 'bg-success-container text-on-success-container border-caduceus-green'
+        : status === 'Low Stock'
+          ? 'bg-warning-container text-on-warning-container border-brand-amber'
+          : 'bg-error-container text-on-error-container border-error';
+
+    return `
+      <div class="bg-surface/90 border border-outline-subtle rounded-xl p-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="font-headline text-sm font-bold text-on-surface truncate">${escapeHtml(brand)} <span class="text-[11px] font-semibold text-primary">(${escapeHtml(medType)})</span></div>
+          <div class="font-body text-xs text-on-surface-muted truncate">${escapeHtml(m.genericName || '')} • ${escapeHtml(m.packSize || '')} • ₹${Number(m.mrp || 0).toFixed(0)}</div>
+        </div>
+        <span class="px-2.5 py-0.5 rounded-full border text-[11px] font-semibold whitespace-nowrap ${badgeCls}">${escapeHtml(status)}</span>
+      </div>`;
+  }).join('');
+
+  return `
+      <article id="ssr-home-stock-snapshot" class="liquid-glass-card rounded-2xl p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-md pop-in">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-subtle pb-3">
+          <div>
+            <h3 class="font-headline text-headline-md text-on-surface">Live Store Medicine Availability (${meds.length} Listed)</h3>
+            <p class="font-body text-xs text-on-surface-muted">Verified: ${escapeHtml(stock.lastUpdatedIST || 'Current')} • ${escapeHtml(s.premisesAddress || '')} • Tel: ${escapeHtml(s.phone || '')}</p>
+          </div>
+          <button type="button" onclick="switchTab('directory')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-on-primary text-xs font-semibold hover:bg-brand-teal">
+            <span>Search Full Stock</span>
+            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          ${pillsHtml}
+        </div>
+      </article>`;
+}
+
 module.exports = async function handler(req, res) {
   const htmlTemplate = readPortalTemplate();
   if (!htmlTemplate) {
@@ -155,10 +198,12 @@ module.exports = async function handler(req, res) {
 
   const { config, stock } = await fetchLiveBundle();
   const jsonLd = buildSsrJsonLd(config, stock);
+  const homeDirectory = buildVisibleHomeDirectoryHtml(config, stock);
   const summarySection = buildSsrStockSummaryHtml(config, stock);
 
   const output = htmlTemplate
     .replace('<!-- SSR_LIVE_JSONLD -->', jsonLd)
+    .replace('<!-- SSR_LIVE_HOME_DIRECTORY -->', homeDirectory)
     .replace('<!-- SSR_LIVE_STOCK_SUMMARY -->', summarySection);
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
