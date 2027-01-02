@@ -1,71 +1,184 @@
 /**
- * Returns vibrant, multi-color visual SVG icon badges tailored to each medicine's form/category.
+ * Shared 14-category medicine visual registry (category images, colors, and filter metadata).
+ * Used across Sell Medicines, Update Stock, Full Inventory, and Public View Stock.
  */
-function getMedicineIconHtml(med) {
-  const name = ((med && (med.name || med.brandName)) || '').toLowerCase();
-  const cat = ((med && med.category) || '').toLowerCase();
+const MEDICINE_CATEGORIES = [
+  {
+    key: 'Tablets',
+    label: 'Tablets',
+    image: 'images/categories/tablets.svg',
+    border: 'border-teal-300',
+    badgeBg: 'bg-teal-50',
+    badgeText: 'text-teal-900',
+    cardAccent: '#CCFBF1'
+  },
+  {
+    key: 'Syrups',
+    label: 'Syrups',
+    image: 'images/categories/syrups.svg',
+    border: 'border-sky-300',
+    badgeBg: 'bg-sky-50',
+    badgeText: 'text-sky-900',
+    cardAccent: '#E0F2FE'
+  },
+  {
+    key: 'Generic Medicines',
+    label: 'Generic Medicines',
+    image: 'images/categories/generic.svg',
+    border: 'border-indigo-300',
+    badgeBg: 'bg-indigo-50',
+    badgeText: 'text-indigo-900',
+    cardAccent: '#E0E7FF'
+  },
+  {
+    key: 'Injections',
+    label: 'Injections',
+    image: 'images/categories/injections.svg',
+    border: 'border-purple-300',
+    badgeBg: 'bg-purple-50',
+    badgeText: 'text-purple-900',
+    cardAccent: '#F3E8FF'
+  },
+  {
+    key: 'Vials',
+    label: 'Vials',
+    image: 'images/categories/vials.svg',
+    border: 'border-cyan-300',
+    badgeBg: 'bg-cyan-50',
+    badgeText: 'text-cyan-900',
+    cardAccent: '#ECFEFF'
+  },
+  {
+    key: 'ORSL',
+    label: 'ORSL',
+    image: 'images/categories/orsl.svg',
+    border: 'border-amber-300',
+    badgeBg: 'bg-amber-50',
+    badgeText: 'text-amber-900',
+    cardAccent: '#FEF3C7'
+  },
+  {
+    key: 'Supplements',
+    label: 'Supplements',
+    image: 'images/categories/supplements.svg',
+    border: 'border-lime-400',
+    badgeBg: 'bg-lime-50',
+    badgeText: 'text-lime-900',
+    cardAccent: '#ECFCCB'
+  },
+  {
+    key: 'Ointments',
+    label: 'Ointments',
+    image: 'images/categories/ointments.svg',
+    border: 'border-orange-300',
+    badgeBg: 'bg-orange-50',
+    badgeText: 'text-orange-900',
+    cardAccent: '#FFEDD5'
+  },
+  {
+    key: 'Baby Medicines',
+    label: 'Baby Medicines',
+    image: 'images/categories/baby_medicines.svg',
+    border: 'border-pink-300',
+    badgeBg: 'bg-pink-50',
+    badgeText: 'text-pink-900',
+    cardAccent: '#FCE7F3'
+  },
+  {
+    key: 'Baby Food',
+    label: 'Baby Food',
+    image: 'images/categories/baby_food.svg',
+    border: 'border-yellow-400',
+    badgeBg: 'bg-yellow-50',
+    badgeText: 'text-yellow-900',
+    cardAccent: '#FEF9C3'
+  },
+  {
+    key: 'Bandages',
+    label: 'Bandages',
+    image: 'images/categories/bandages.svg',
+    border: 'border-rose-300',
+    badgeBg: 'bg-rose-50',
+    badgeText: 'text-rose-900',
+    cardAccent: '#FFE4E6'
+  },
+  {
+    key: 'Surgical Equipment',
+    label: 'Surgical Equipment',
+    image: 'images/categories/surgical.svg',
+    border: 'border-slate-300',
+    badgeBg: 'bg-slate-100',
+    badgeText: 'text-slate-900',
+    cardAccent: '#E2E8F0'
+  },
+  {
+    key: 'Antiseptics',
+    label: 'Antiseptics',
+    image: 'images/categories/antiseptics.svg',
+    border: 'border-green-300',
+    badgeBg: 'bg-green-50',
+    badgeText: 'text-green-900',
+    cardAccent: '#DCFCE7'
+  },
+  {
+    key: 'General Medicines',
+    label: 'General Medicines',
+    image: 'images/categories/general.svg',
+    border: 'border-emerald-300',
+    badgeBg: 'bg-emerald-50',
+    badgeText: 'text-emerald-900',
+    cardAccent: '#D1FAE5'
+  }
+];
 
-  let bg = 'linear-gradient(135deg, #CCFBF1 0%, #99F6E4 100%)';
-  let border = '#5EEAD4';
-  let svg = '';
+function normalizeCategoryKey(rawCategory, med) {
+  const cat = (rawCategory || '').trim().toLowerCase();
+  const name = ((med && (med.brandName || med.name)) || '').toLowerCase();
+  const pack = ((med && med.packSize) || '').toLowerCase();
 
-  if (cat.includes('injection') || name.includes('injection') || name.includes('insulin') || name.includes('penfill') || name.includes(' iv')) {
-    bg = 'linear-gradient(135deg, #EDE9FE 0%, #DDD6FE 100%)';
-    border = '#C4B5FD';
-    svg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-      <path d="M18.5 2.5L21.5 5.5" stroke="#6D28D9" stroke-width="2" stroke-linecap="round"/>
-      <path d="M16.5 4.5L19.5 7.5" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round"/>
-      <path d="M14.5 6.5L17.5 9.5L9.2 17.8C8.4 18.6 7.1 18.6 6.3 17.8L6.2 17.7C5.4 16.9 5.4 15.6 6.2 14.8L14.5 6.5Z" fill="#A78BFA" stroke="#5B21B6" stroke-width="1.6"/>
-      <path d="M12.2 8.8L15.2 11.8L9.2 17.8C8.4 18.6 7.1 18.6 6.3 17.8L6.2 17.7C5.4 16.9 5.4 15.6 6.2 14.8L12.2 8.8Z" fill="#06B6D4"/>
-      <path d="M6 18L2.5 21.5" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
-      <path d="M10.5 11.5L12.5 13.5" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
-    </svg>`;
-  } else if (cat.includes('ointment') || name.includes('ointment') || name.includes('gel') || name.includes('cream')) {
-    bg = 'linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%)';
-    border = '#FCD34D';
-    svg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-      <rect x="9" y="18" width="6" height="3.5" rx="1" fill="#EF4444" stroke="#B91C1C" stroke-width="1.3"/>
-      <path d="M6 3H18L16 18H8L6 3Z" fill="#FB923C" stroke="#C2410C" stroke-width="1.5" stroke-linejoin="round"/>
-      <path d="M7.5 8H16.5L16 13H8L7.5 8Z" fill="#FFFBEB"/>
-      <path d="M12 9.2V11.8M10.7 10.5H13.3" stroke="#EA580C" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M5.5 3H18.5" stroke="#9A3412" stroke-width="2" stroke-linecap="round"/>
-    </svg>`;
-  } else if (cat.includes('syrup') || name.includes('syrup') || name.includes('suspension') || name.includes('liquid') || name.includes('drops')) {
-    bg = 'linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 100%)';
-    border = '#7DD3FC';
-    svg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-      <rect x="9.5" y="2" width="5" height="3.2" rx="1" fill="#EF4444" stroke="#B91C1C" stroke-width="1.3"/>
-      <path d="M10 5.2V7.2L6.8 10.2C6.3 10.7 6 11.4 6 12.1V19.5C6 20.9 7.1 22 8.5 22H15.5C16.9 22 18 20.9 18 19.5V12.1C18 11.4 17.7 10.7 17.2 10.2L14 7.2V5.2H10Z" fill="#0EA5E9" stroke="#0369A1" stroke-width="1.5"/>
-      <rect x="7.5" y="12.5" width="9" height="6" rx="1.2" fill="#FFFFFF"/>
-      <path d="M12 13.8V17.2M10.3 15.5H13.7" stroke="#0284C7" stroke-width="1.7" stroke-linecap="round"/>
-    </svg>`;
-  } else if (cat.includes('cardiac')) {
-    bg = 'linear-gradient(135deg, #FFE4E6 0%, #FECDD3 100%)';
-    border = '#FDA4AF';
-    svg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-      <path d="M12 20.5C12 20.5 4 15.2 4 9.5C4 6.8 6.1 4.5 8.8 4.5C10.4 4.5 11.5 5.3 12 6.3C12.5 5.3 13.6 4.5 15.2 4.5C17.9 4.5 20 6.8 20 9.5C20 15.2 12 20.5 12 20.5Z" fill="#F43F5E" stroke="#BE123C" stroke-width="1.5"/>
-      <path d="M7.5 11H10L11.3 8.5L13 13.5L14.3 11H16.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>`;
-  } else if (cat.includes('pediatric') || cat.includes('general') || name.includes('ors') || name.includes('powder') || name.includes('antiseptic')) {
-    bg = 'linear-gradient(135deg, #FCE7F3 0%, #FBCFE8 100%)';
-    border = '#F9A8D4';
-    svg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-      <path d="M8.5 7V5C8.5 3.9 9.4 3 10.5 3H13.5C14.6 3 15.5 3.9 15.5 5V7" stroke="#9D174D" stroke-width="1.8"/>
-      <rect x="3" y="7" width="18" height="13.5" rx="3" fill="#EC4899" stroke="#9D174D" stroke-width="1.5"/>
-      <circle cx="12" cy="13.75" r="4.5" fill="#FFFFFF"/>
-      <path d="M12 11.5V16M9.75 13.75H14.25" stroke="#10B981" stroke-width="2" stroke-linecap="round"/>
-    </svg>`;
-  } else {
-    svg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-      <g transform="rotate(-45 12 12)">
-        <rect x="4" y="7.5" width="8" height="9" rx="4" fill="#EF4444"/>
-        <rect x="12" y="7.5" width="8" height="9" rx="4" fill="#F59E0B"/>
-        <rect x="10.5" y="7.5" width="3" height="9" fill="#FFFFFF" opacity="0.35"/>
-        <rect x="4" y="7.5" width="16" height="9" rx="4.5" stroke="#0F172A" stroke-width="1.4"/>
-        <line x1="12" y1="7.5" x2="12" y2="16.5" stroke="#0F172A" stroke-width="1.4"/>
-      </g>
-    </svg>`;
+  // Direct matches against the 14 canonical categories
+  for (const item of MEDICINE_CATEGORIES) {
+    if (cat === item.key.toLowerCase()) return item.key;
   }
 
-  return `<span class="inline-flex items-center justify-center w-9 h-9 rounded-md shrink-0" style="background:${bg};border:1px solid ${border};box-shadow:0 2px 6px -1px rgba(15,23,42,0.1);" aria-hidden="true">${svg}</span>`;
+  // Helpful aliases & smart mapping for legacy stock categories
+  if (cat.includes('ors')) return 'ORSL';
+  if (cat.includes('supplement') || cat.includes('vitamin')) return 'Supplements';
+  if (cat.includes('baby food') || cat.includes('infant food')) return 'Baby Food';
+  if (cat.includes('baby') || cat.includes('pediatric')) {
+    if (name.includes('ors')) return 'ORSL';
+    return 'Baby Medicines';
+  }
+  if (cat.includes('bandage') || cat.includes('dressing')) return 'Bandages';
+  if (cat.includes('surgical')) return 'Surgical Equipment';
+  if (cat.includes('antiseptic')) return 'Antiseptics';
+  if (cat.includes('ointment') || cat.includes('cream') || cat.includes('gel')) return 'Ointments';
+  if (cat.includes('vial')) return 'Vials';
+  if (cat.includes('injection')) {
+    if (name.includes('penfill') || pack.includes('vial') || pack.includes('cartridge')) return 'Vials';
+    return 'Injections';
+  }
+  if (cat.includes('syrup') || cat.includes('liquid')) {
+    if (name.includes('antiseptic') || name.includes('dettol') || name.includes('savlon')) return 'Antiseptics';
+    return 'Syrups';
+  }
+  if (cat.includes('generic')) return 'Generic Medicines';
+  if (cat.includes('general')) return 'General Medicines';
+  if (cat.includes('cardiac') || cat.includes('diabetic')) return 'Generic Medicines';
+  if (cat.includes('tablet') || cat.includes('capsule')) {
+    if (name.includes('shelcal') || name.includes('becosules') || name.includes('vitamin')) return 'Supplements';
+    return 'Tablets';
+  }
+
+  return 'General Medicines';
+}
+
+function getMedicineCategoryMeta(med) {
+  const key = normalizeCategoryKey(med && med.category, med);
+  return MEDICINE_CATEGORIES.find(c => c.key === key) || MEDICINE_CATEGORIES[MEDICINE_CATEGORIES.length - 1];
+}
+
+function getMedicineIconHtml(med) {
+  const meta = getMedicineCategoryMeta(med);
+  return `<img src="${meta.image}" alt="${meta.label}" class="w-11 h-8 rounded-md object-cover border shrink-0 shadow-sm ${meta.border}" />`;
 }

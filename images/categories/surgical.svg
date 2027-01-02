@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="320" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E2E8F0"/><stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="180" fill="url(#bg)"/>
+  <circle cx="255" cy="45" r="52" fill="#334155" fill-opacity="0.1"/>
+  <!-- Stethoscope -->
+  <path d="M100 32V76A32 32 0 0 0 164 76V32" stroke="#0F172A" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="100" cy="30" r="7" fill="#0EA5E9" stroke="#0F172A" stroke-width="3"/>
+  <circle cx="164" cy="30" r="7" fill="#0EA5E9" stroke="#0F172A" stroke-width="3"/>
+  <path d="M132 108V128C132 145 148 156 168 156C188 156 206 144 206 122V94" stroke="#0F172A" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="206" cy="84" r="20" fill="#94A3B8" stroke="#0F172A" stroke-width="4"/>
+  <circle cx="206" cy="84" r="9" fill="#0EA5E9"/>
+</svg>

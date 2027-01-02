@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="320" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFEDD5"/><stop offset="100%" stop-color="#FED7AA"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="180" fill="url(#bg)"/>
+  <circle cx="255" cy="40" r="55" fill="#EA580C" fill-opacity="0.14"/>
+  <!-- Ointment Tube -->
+  <g transform="rotate(-22 158 92)">
+    <rect x="86" y="64" width="110" height="54" rx="8" fill="#FB923C" stroke="#0F172A" stroke-width="3.5"/>
+    <rect x="74" y="60" width="14" height="62" rx="3" fill="#FDBA74" stroke="#0F172A" stroke-width="3"/>
+    <rect x="108" y="72" width="66" height="38" rx="4" fill="#FFFBEB"/>
+    <path d="M141 80V102M130 91H152" stroke="#EA580C" stroke-width="5" stroke-linecap="round"/>
+    <rect x="196" y="76" width="24" height="30" rx="4" fill="#EF4444" stroke="#0F172A" stroke-width="3"/>
+  </g>
+  <!-- Soothing cream dab -->
+  <path d="M222 140C222 126 244 114 252 128C262 128 266 144 250 148C234 152 222 148 222 140Z" fill="#FFFFFF" stroke="#EA580C" stroke-width="2.5"/>
+</svg>

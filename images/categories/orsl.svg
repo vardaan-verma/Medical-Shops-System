@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="320" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF3C7"/><stop offset="100%" stop-color="#FDE68A"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="180" fill="url(#bg)"/>
+  <circle cx="265" cy="40" r="48" fill="#F59E0B" fill-opacity="0.18"/>
+  <!-- Hydration Sachet / Tetra Pack -->
+  <rect x="82" y="26" width="96" height="128" rx="14" fill="#F97316" stroke="#0F172A" stroke-width="3.5"/>
+  <rect x="94" y="42" width="72" height="96" rx="8" fill="#FFFBEB"/>
+  <text x="130" y="82" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="22" fill="#EA580C">ORS</text>
+  <!-- Water droplet -->
+  <path d="M130 94C122 104 118 111 118 117A12 12 0 0 0 142 117C142 111 138 104 130 94Z" fill="#0EA5E9" stroke="#0369A1" stroke-width="2"/>
+  <!-- Orange slice -->
+  <circle cx="222" cy="116" r="34" fill="#FB923C" stroke="#9A3412" stroke-width="3.5"/>
+  <circle cx="222" cy="116" r="24" fill="#FACC15"/>
+  <line x1="222" y1="92" x2="222" y2="140" stroke="#FB923C" stroke-width="2.5"/>
+  <line x1="198" y1="116" x2="246" y2="116" stroke="#FB923C" stroke-width="2.5"/>
+</svg>

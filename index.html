@@ -518,15 +518,7 @@
           <div id="search-dropdown" hidden class="absolute left-0 right-0 top-full mt-2 bg-surface/95 backdrop-blur-xl border border-outline-subtle rounded-2xl shadow-xl max-h-72 overflow-y-auto z-40 divide-y divide-outline-subtle"></div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Medicine Category Filters">
-          <button type="button" onclick="setCategory('All')" data-cat="All" class="cat-chip px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary border border-primary font-label text-label-md transition-all">All Medicines</button>
-          <button type="button" onclick="setCategory('Tablets & Capsules')" data-cat="Tablets & Capsules" class="cat-chip px-gutter-md py-gutter-xs rounded-full bg-surface-subtle text-on-surface-muted border border-outline-subtle font-label text-label-md transition-all">Tablets &amp; Capsules</button>
-          <button type="button" onclick="setCategory('Syrups & Liquids')" data-cat="Syrups & Liquids" class="cat-chip px-gutter-md py-gutter-xs rounded-full bg-surface-subtle text-on-surface-muted border border-outline-subtle font-label text-label-md transition-all">Syrups &amp; Liquids</button>
-          <button type="button" onclick="setCategory('Injections & Vials')" data-cat="Injections & Vials" class="cat-chip px-gutter-md py-gutter-xs rounded-full bg-surface-subtle text-on-surface-muted border border-outline-subtle font-label text-label-md transition-all">Injections &amp; Vials</button>
-          <button type="button" onclick="setCategory('Ointments & Creams')" data-cat="Ointments & Creams" class="cat-chip px-gutter-md py-gutter-xs rounded-full bg-surface-subtle text-on-surface-muted border border-outline-subtle font-label text-label-md transition-all">Ointments &amp; Creams</button>
-          <button type="button" onclick="setCategory('Cardiac / Diabetic')" data-cat="Cardiac / Diabetic" class="cat-chip px-gutter-md py-gutter-xs rounded-full bg-surface-subtle text-on-surface-muted border border-outline-subtle font-label text-label-md transition-all">Cardiac / Diabetic</button>
-          <button type="button" onclick="setCategory('Pediatric')" data-cat="Pediatric" class="cat-chip px-gutter-md py-gutter-xs rounded-full bg-surface-subtle text-on-surface-muted border border-outline-subtle font-label text-label-md transition-all">Pediatric</button>
-        </div>
+        <div id="public-category-chips" class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Medicine Category Filters"></div>
       </div>
 
       <div class="liquid-glass-card rounded-2xl overflow-hidden">

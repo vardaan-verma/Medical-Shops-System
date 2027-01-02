@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="320" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE4E6"/><stop offset="100%" stop-color="#FECDD3"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="180" fill="url(#bg)"/>
+  <!-- Crossed Band-Aids -->
+  <g transform="rotate(-35 160 90)">
+    <rect x="86" y="68" width="148" height="44" rx="22" fill="#FDBA74" stroke="#9A3412" stroke-width="3.5"/>
+    <rect x="136" y="72" width="48" height="36" rx="6" fill="#FFF7ED" stroke="#FDBA74" stroke-width="2"/>
+  </g>
+  <g transform="rotate(35 160 90)">
+    <rect x="86" y="68" width="148" height="44" rx="22" fill="#FB923C" stroke="#9A3412" stroke-width="3.5"/>
+    <rect x="136" y="72" width="48" height="36" rx="6" fill="#FFFFFF" stroke="#FDBA74" stroke-width="2"/>
+    <circle cx="150" cy="84" r="2.5" fill="#EA580C"/><circle cx="170" cy="84" r="2.5" fill="#EA580C"/>
+    <circle cx="150" cy="96" r="2.5" fill="#EA580C"/><circle cx="170" cy="96" r="2.5" fill="#EA580C"/>
+  </g>
+</svg>

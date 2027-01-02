@@ -17,33 +17,6 @@ const STORAGE_KEYS = {
   apiBase: 'fsda_api_base'
 };
 
-const CATEGORY_THEMES = {
-  'Tablets & Capsules': {
-    bg: 'bg-primary-container', border: 'border-brand-teal', text: 'text-on-primary-container', iconColor: 'text-primary',
-    svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-24 h-24"><rect x="14" y="24" width="36" height="16" rx="8" transform="rotate(-35 32 32)"/><line x1="27" y1="25" x2="37" y2="39"/></svg>`
-  },
-  'Syrups & Liquids': {
-    bg: 'bg-secondary-container', border: 'border-brand-blue-teal', text: 'text-on-secondary-container', iconColor: 'text-secondary',
-    svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-24 h-24"><path d="M25 10h14v7H25z"/><path d="M23 17h18l4 8v25a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4V25l4-8z"/><path d="M32 32c-3 4-5 6.5-5 9a5 5 0 0 0 10 0c0-2.5-2-5-5-9z"/></svg>`
-  },
-  'Injections & Vials': {
-    bg: 'bg-error-container', border: 'border-error', text: 'text-on-error-container', iconColor: 'text-error',
-    svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-24 h-24"><path d="M44 12l8 8"/><path d="M48 16l-6 6"/><path d="M36 16l12 12"/><path d="M39 19L19 39l6 6 20-20"/><path d="M19 39l-7 13 13-7"/></svg>`
-  },
-  'Ointments & Creams': {
-    bg: 'bg-warning-container', border: 'border-brand-amber', text: 'text-on-warning-container', iconColor: 'text-warning',
-    svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-24 h-24"><path d="M26 10h12v6H26z"/><path d="M21 16h22l-3 34H24l-3-34z"/><line x1="19" y1="54" x2="45" y2="54"/><line x1="32" y1="28" x2="32" y2="40"/><line x1="26" y1="34" x2="38" y2="34"/></svg>`
-  },
-  'Cardiac / Diabetic': {
-    bg: 'bg-success-container', border: 'border-caduceus-green', text: 'text-on-success-container', iconColor: 'text-success',
-    svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-24 h-24"><path d="M32 52S12 39 12 24a11 11 0 0 1 20-6 11 11 0 0 1 20 6c0 15-20 28-20 28z"/><polyline points="20 30 27 30 30 24 34 36 37 30 44 30"/></svg>`
-  },
-  'Pediatric': {
-    bg: 'bg-surface-mint', border: 'border-caduceus-green', text: 'text-on-primary-container', iconColor: 'text-brand-teal',
-    svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-24 h-24"><circle cx="32" cy="32" r="18"/><line x1="32" y1="22" x2="32" y2="42"/><line x1="22" y1="32" x2="42" y2="32"/></svg>`
-  }
-};
-
 const ADMIN_USER = 'admin_1';
 const ADMIN_PASS = '7017';
 
@@ -239,6 +212,7 @@ function populateAll() {
 
   renderKPIs();
   renderAddStockTab();
+  renderSellCategoryChips();
   renderConsumptionCatalog();
   renderConsumptionTally();
   renderSalesLog();
@@ -415,6 +389,7 @@ function toggleAddStockSelection(id) {
     if (!med) return;
     addStockDrafts.set(id, {
       isNew: false,
+      category: normalizeCategoryKey(med.category, med),
       batchNo: med.batchNo || `BTH-2026-${med.id.toUpperCase()}`,
       mfgDate: med.mfgDate || '2026-10',
       expDate: med.expiryDate || '2028-10',
@@ -435,7 +410,7 @@ function addNewMedicineDraft(initialName) {
     isNew: true,
     brandName: cleanName,
     genericName: '',
-    category: 'Tablets & Capsules',
+    category: 'Tablets',
     rx: true,
     packSize: 'Strip of 10',
     manufacturer: '',
@@ -457,6 +432,7 @@ function updateAddStockField(id, field, value) {
     draft.rx = value === 'true';
   } else {
     draft[field] = value;
+    if (field === 'category') renderAddStockForms();
   }
 }
 
@@ -557,13 +533,19 @@ function renderAddStockForms() {
 
   const cards = [];
   addStockDrafts.forEach((draft, id) => {
+    const catMeta = getMedicineCategoryMeta({ category: draft.category, brandName: draft.brandName });
+    const catOptionsHtml = MEDICINE_CATEGORIES.map(c => `<option value="${c.key}" ${draft.category === c.key ? 'selected' : ''}>${c.label}</option>`).join('');
+
     if (draft.isNew) {
       cards.push(`
         <div class="bg-surface-mint border-2 border-brand-teal rounded-2xl p-gutter-md flex flex-col gap-gutter-md pop-in">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-caduceus-green/40 pb-2">
-            <div class="flex items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-full bg-primary text-on-primary text-label-sm font-label">NEW MEDICINE</span>
-              <span class="font-headline text-title-md text-on-surface">${draft.brandName || 'New Entry'}</span>
+            <div class="flex items-center gap-2.5">
+              <img src="${catMeta.image}" alt="${catMeta.label}" class="w-12 h-9 rounded-lg object-cover border ${catMeta.border}" />
+              <div>
+                <span class="px-2 py-0.5 rounded-full bg-primary text-on-primary text-[10px] font-bold">NEW MEDICINE</span>
+                <span class="ml-1 font-headline text-title-md text-on-surface">${draft.brandName || 'New Entry'}</span>
+              </div>
             </div>
             <button type="button" onclick="toggleAddStockSelection('${id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-error hover:bg-error-container text-xs font-semibold">
               <span class="material-symbols-outlined text-base">close</span>Remove
@@ -572,9 +554,9 @@ function renderAddStockForms() {
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
             <div><label class="font-label text-label-sm text-on-surface-muted">Brand Name *</label><input type="text" value="${draft.brandName}" oninput="updateAddStockField('${id}', 'brandName', this.value)" class="w-full px-2.5 py-1.5 bg-surface border border-outline rounded-lg text-sm" /></div>
             <div><label class="font-label text-label-sm text-on-surface-muted">Generic Salt</label><input type="text" value="${draft.genericName}" oninput="updateAddStockField('${id}', 'genericName', this.value)" class="w-full px-2.5 py-1.5 bg-surface border border-outline rounded-lg text-sm" /></div>
-            <div><label class="font-label text-label-sm text-on-surface-muted">Category</label>
+            <div><label class="font-label text-label-sm text-on-surface-muted">Category (Auto-Assigns Image)</label>
               <select onchange="updateAddStockField('${id}', 'category', this.value)" class="w-full px-2.5 py-1.5 bg-surface border border-outline rounded-lg text-sm">
-                ${['Tablets & Capsules','Syrups & Liquids','Injections & Vials','Ointments & Creams','Cardiac / Diabetic','Pediatric'].map(c => `<option value="${c}" ${draft.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                ${catOptionsHtml}
               </select>
             </div>
             <div><label class="font-label text-label-sm text-on-surface-muted">Type</label>
@@ -606,13 +588,16 @@ function renderAddStockForms() {
     cards.push(`
       <div class="bg-surface-subtle border border-outline-subtle rounded-2xl p-gutter-md flex flex-col gap-gutter-md pop-in">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-subtle pb-2">
-          <div class="flex flex-col gap-0.5">
-            <span class="font-headline text-title-md text-on-surface">${med.brandName || med.name}</span>
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-body text-body-sm text-on-surface-muted">${med.category}</span>
-              <span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums">
-                Current Stock: ${med.qty ?? 0} units
-              </span>
+          <div class="flex items-center gap-2.5">
+            <img src="${catMeta.image}" alt="${catMeta.label}" class="w-12 h-9 rounded-lg object-cover border ${catMeta.border}" />
+            <div class="flex flex-col gap-0.5">
+              <span class="font-headline text-title-md text-on-surface">${med.brandName || med.name}</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-full ${catMeta.badgeBg} ${catMeta.badgeText} font-label text-[11px]">${catMeta.label}</span>
+                <span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums">
+                  Current Stock: ${med.qty ?? 0} units
+                </span>
+              </div>
             </div>
           </div>
           <button type="button" onclick="toggleAddStockSelection('${med.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-error hover:bg-error-container text-xs font-semibold">
@@ -620,8 +605,13 @@ function renderAddStockForms() {
           </button>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-2.5 items-end">
-          <div class="md:col-span-2"><label class="font-label text-label-sm text-on-surface-muted">Batch Number</label><input type="text" value="${draft.batchNo}" oninput="updateAddStockField('${med.id}', 'batchNo', this.value)" class="w-full px-2.5 py-1.5 bg-surface border border-outline rounded-lg text-sm" /></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 items-end">
+          <div><label class="font-label text-label-sm text-on-surface-muted">Category (Image)</label>
+            <select onchange="updateAddStockField('${med.id}', 'category', this.value)" class="w-full px-2.5 py-1.5 bg-surface border border-outline rounded-lg text-sm">
+              ${catOptionsHtml}
+            </select>
+          </div>
+          <div><label class="font-label text-label-sm text-on-surface-muted">Batch Number</label><input type="text" value="${draft.batchNo}" oninput="updateAddStockField('${med.id}', 'batchNo', this.value)" class="w-full px-2.5 py-1.5 bg-surface border border-outline rounded-lg text-sm" /></div>
           <div><label class="font-label text-label-sm text-on-surface-muted">Mfg Date</label><input type="month" value="${draft.mfgDate}" oninput="updateAddStockField('${med.id}', 'mfgDate', this.value)" class="w-full px-2.5 py-1.5 bg-surface border border-outline rounded-lg text-sm" /></div>
           <div><label class="font-label text-label-sm text-on-surface-muted">Expiry Date</label><input type="month" value="${draft.expDate}" oninput="updateAddStockField('${med.id}', 'expDate', this.value)" class="w-full px-2.5 py-1.5 bg-surface border border-outline rounded-lg text-sm" /></div>
           <div><label class="font-label text-label-sm text-on-surface-muted">MRP (₹)</label><input type="number" min="1" step="0.01" value="${draft.price}" oninput="updateAddStockField('${med.id}', 'price', this.value)" class="w-full px-2.5 py-1.5 bg-surface border border-outline rounded-lg text-sm" /></div>
@@ -656,7 +646,7 @@ function submitDynamicAddStock() {
         brandName: bName,
         genericName: (draft.genericName || '').trim() || 'Generic Formulation',
         manufacturer: (draft.manufacturer || '').trim() || 'Standard Pharma',
-        category: draft.category || 'Tablets & Capsules',
+        category: draft.category || 'Tablets',
         packSize: (draft.packSize || '').trim() || 'Strip of 10',
         batchNo: (draft.batchNo || '').trim() || 'BTH-2026-NEW',
         mfgDate: draft.mfgDate || '2026-12',
@@ -675,6 +665,7 @@ function submitDynamicAddStock() {
 
     const med = (adminStock.medicines || []).find(m => m.id === id);
     if (!med) return;
+    med.category = draft.category || med.category;
     med.qty = Math.max(0, Number(draft.qty) || 0);
     med.batchNo = (draft.batchNo || '').trim() || med.batchNo;
     med.mfgDate = draft.mfgDate || med.mfgDate;
@@ -705,6 +696,19 @@ function renderAddStockTab() {
 // =====================================================================
 // SELL MEDICINES (Billing Summary + Customer Name + Grouped Sales Log)
 // =====================================================================
+function renderSellCategoryChips() {
+  const wrap = document.getElementById('sell-category-chips');
+  if (!wrap) return;
+  const chips = [
+    `<button type="button" onclick="setConsCategory('All')" data-cat="All" class="cons-cat-chip px-3 py-1 rounded-full text-xs font-semibold border transition-all ${consCategory === 'All' ? 'bg-primary text-on-primary border-primary' : 'bg-surface-subtle text-on-surface-muted border-outline-subtle hover:bg-surface'}">All Medicines</button>`,
+    ...MEDICINE_CATEGORIES.map(c => {
+      const active = consCategory === c.key;
+      return `<button type="button" onclick="setConsCategory('${c.key}')" data-cat="${c.key}" class="cons-cat-chip px-3 py-1 rounded-full text-xs font-semibold border transition-all ${active ? 'bg-primary text-on-primary border-primary' : 'bg-surface-subtle text-on-surface-muted border-outline-subtle hover:bg-surface'}">${c.label}</button>`;
+    })
+  ];
+  wrap.innerHTML = chips.join('');
+}
+
 function setConsCategory(cat) {
   consCategory = cat;
   document.querySelectorAll('.cons-cat-chip').forEach(chip => {
@@ -802,10 +806,11 @@ function renderConsumptionCatalog() {
   if (!gridEl) return;
   const q = (document.getElementById('consumption-search').value || '').toLowerCase().trim();
   const filtered = (adminStock.medicines || []).filter(m => {
-    const catOk = consCategory === 'All' || m.category === consCategory;
+    const catKey = normalizeCategoryKey(m.category, m);
+    const catOk = consCategory === 'All' || catKey === consCategory;
     const brand = (m.brandName || m.name || '').toLowerCase();
     const salt = (m.genericName || '').toLowerCase();
-    return catOk && (!q || brand.includes(q) || salt.includes(q));
+    return catOk && (!q || brand.includes(q) || salt.includes(q) || catKey.toLowerCase().includes(q));
   });
 
   if (filtered.length === 0) {
@@ -817,33 +822,45 @@ function renderConsumptionCatalog() {
     const count = consumptionCounts.get(m.id) || 0;
     const stockQty = Number(m.qty) || 0;
     const isOut = stockQty <= 0;
-    const theme = CATEGORY_THEMES[m.category] || CATEGORY_THEMES['Tablets & Capsules'];
+    const meta = getMedicineCategoryMeta(m);
     const brand = m.brandName || m.name;
 
     return `
-      <article onclick="${isOut ? '' : `incrementConsumption('${m.id}')`}" class="bg-surface border ${count > 0 ? 'border-primary ring-2 ring-primary' : theme.border} rounded-2xl shadow-sm overflow-hidden flex flex-col justify-between ${isOut ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:shadow-md'} transition-all h-full">
-        <div class="relative overflow-hidden p-gutter-md flex flex-col justify-between gap-gutter-md flex-1 min-h-36 ${theme.bg}">
-          <div class="absolute -right-2 -bottom-2 opacity-20 pointer-events-none ${theme.iconColor}">${theme.svg}</div>
-          <div class="relative z-10 flex items-center justify-between gap-1">
-            <span class="font-label text-label-sm px-2.5 py-0.5 rounded-full ${count > 0 ? 'bg-primary text-on-primary' : 'bg-surface text-on-surface-muted border border-outline-subtle'} tabular-nums">${count > 0 ? `×${count} in bill` : (isOut ? 'Unavailable' : 'Tap to add')}</span>
-            <span class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-surface text-on-surface border border-outline-subtle tabular-nums">${stockQty} left</span>
+      <article onclick="${isOut ? '' : `incrementConsumption('${m.id}')`}" class="bg-surface border ${count > 0 ? 'border-primary ring-2 ring-primary' : meta.border} rounded-2xl shadow-sm overflow-hidden flex flex-col justify-between ${isOut ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:shadow-md'} transition-all h-full">
+        <!-- Distinct Category Artwork Image Banner -->
+        <div class="relative h-32 overflow-hidden border-b border-outline-subtle" style="background:${meta.cardAccent};">
+          <img src="${meta.image}" alt="${meta.label}" class="w-full h-full object-cover" />
+          <div class="absolute top-2 left-2 right-2 flex items-center justify-between gap-1">
+            <span class="font-label text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow-sm ${count > 0 ? 'bg-primary text-on-primary' : 'bg-white/95 text-on-surface'} tabular-nums">
+              ${count > 0 ? `×${count} in bill` : (isOut ? 'Unavailable' : 'Tap to add')}
+            </span>
+            <span class="font-label text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/95 text-on-surface shadow-sm tabular-nums">
+              ${stockQty} left
+            </span>
           </div>
-          <div class="relative z-10 flex flex-col gap-1">
-            <h4 class="font-headline text-headline-md font-bold ${theme.text} leading-tight">${brand}</h4>
-            <div class="flex flex-wrap items-center gap-1">
-              <span class="font-label text-label-sm px-1.5 py-0.5 rounded-sm bg-surface/80 ${theme.text}">${m.rx ? 'Rx' : 'OTC'}</span>
-              <span class="font-body text-body-sm ${theme.text} opacity-85">${m.packSize || ''} • ₹${Number(m.mrp || 0).toFixed(0)}</span>
-            </div>
+          <span class="absolute bottom-2 left-2 font-label text-[11px] font-semibold px-2.5 py-0.5 rounded-full shadow-sm ${meta.badgeBg} ${meta.badgeText} border ${meta.border}">
+            ${meta.label}
+          </span>
+        </div>
+
+        <!-- Clean Medicine Info Body -->
+        <div class="p-3.5 flex flex-col gap-1.5 flex-1">
+          <h4 class="font-headline text-base font-bold text-on-surface leading-snug">${brand}</h4>
+          <p class="font-body text-xs text-on-surface-muted truncate">${m.genericName || ''}</p>
+          <div class="flex flex-wrap items-center gap-1.5 mt-auto pt-1">
+            <span class="font-label text-[11px] px-1.5 py-0.5 rounded ${m.rx ? 'bg-secondary-container text-on-secondary-container' : 'bg-surface-subtle text-on-surface-muted'}">${m.rx ? 'Rx' : 'OTC'}</span>
+            <span class="font-body text-xs font-semibold text-on-surface tabular-nums">${m.packSize || ''} • ₹${Number(m.mrp || 0).toFixed(0)}</span>
           </div>
         </div>
-        <div class="p-2.5 flex items-center justify-between gap-1 bg-surface border-t border-outline-subtle">
-          <span class="font-body text-body-sm text-on-surface-muted tabular-nums">${m.status}</span>
+
+        <div class="px-3.5 py-2 flex items-center justify-between gap-1 bg-surface-subtle border-t border-outline-subtle">
+          <span class="font-body text-xs text-on-surface-muted tabular-nums">${m.status}</span>
           ${count > 0 ? `
             <div class="inline-flex items-center gap-1" onclick="event.stopPropagation()">
-              <button type="button" onclick="decrementConsumption('${m.id}')" class="px-2.5 py-1 rounded-full bg-surface-subtle border border-outline-subtle text-on-surface hover:bg-error-container hover:text-error font-label text-label-sm">-1</button>
-              <button type="button" onclick="incrementConsumption('${m.id}')" class="px-2.5 py-1 rounded-full bg-primary text-on-primary hover:bg-brand-teal font-label text-label-sm">+1</button>
+              <button type="button" onclick="decrementConsumption('${m.id}')" class="px-2.5 py-1 rounded-full bg-white border border-outline text-on-surface hover:bg-error-container hover:text-error font-label text-xs font-bold">-1</button>
+              <button type="button" onclick="incrementConsumption('${m.id}')" class="px-2.5 py-1 rounded-full bg-primary text-on-primary hover:bg-brand-teal font-label text-xs font-bold">+1</button>
             </div>
-          ` : `<span class="font-label text-label-sm text-primary">${isOut ? 'Out of Stock' : '+1 on tap'}</span>`}
+          ` : `<span class="font-label text-xs font-semibold text-primary">${isOut ? 'Out of Stock' : '+1 on tap'}</span>`}
         </div>
       </article>`;
   }).join('');

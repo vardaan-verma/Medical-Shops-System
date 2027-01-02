@@ -129,8 +129,22 @@ function populatePortal() {
   document.getElementById('contact-phone').textContent = s.phone;
   document.getElementById('contact-maps-btn').href = s.googleMapsUrl || '#';
 
+  renderPublicCategoryChips();
   renderPublicDocuments();
   renderMedicines();
+}
+
+function renderPublicCategoryChips() {
+  const wrap = document.getElementById('public-category-chips');
+  if (!wrap || typeof MEDICINE_CATEGORIES === 'undefined') return;
+  const chips = [
+    `<button type="button" onclick="setCategory('All')" data-cat="All" class="cat-chip px-gutter-md py-gutter-xs rounded-full font-label text-label-md transition-all border ${currentCategory === 'All' ? 'bg-primary text-on-primary border-primary' : 'bg-surface-subtle text-on-surface-muted border-outline-subtle'}">All Medicines</button>`,
+    ...MEDICINE_CATEGORIES.map(c => {
+      const isMatch = currentCategory === c.key;
+      return `<button type="button" onclick="setCategory('${c.key}')" data-cat="${c.key}" class="cat-chip px-gutter-md py-gutter-xs rounded-full font-label text-label-md transition-all border ${isMatch ? 'bg-primary text-on-primary border-primary' : 'bg-surface-subtle text-on-surface-muted border-outline-subtle'}">${c.label}</button>`;
+    })
+  ];
+  wrap.innerHTML = chips.join('');
 }
 
 function renderPublicDocuments() {
@@ -374,10 +388,11 @@ function renderMedicines() {
   }
 
   const filtered = meds.filter(m => {
-    const catOk = currentCategory === 'All' || m.category === currentCategory;
+    const normalizedCat = typeof normalizeCategoryKey === 'function' ? normalizeCategoryKey(m.category, m) : m.category;
+    const catOk = currentCategory === 'All' || normalizedCat === currentCategory;
     const brand = (m.brandName || m.name || '').toLowerCase();
     const salt = (m.genericName || '').toLowerCase();
-    const cat = (m.category || '').toLowerCase();
+    const cat = `${m.category || ''} ${normalizedCat}`.toLowerCase();
     const mfg = (m.manufacturer || '').toLowerCase();
     const searchOk = !q || brand.includes(q) || salt.includes(q) || cat.includes(q) || mfg.includes(q);
     return catOk && searchOk;

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="320" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#CCFBF1"/><stop offset="100%" stop-color="#99F6E4"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="180" fill="url(#bg)"/>
+  <circle cx="270" cy="35" r="55" fill="#14B8A6" fill-opacity="0.16"/>
+  <circle cx="50" cy="150" r="45" fill="#0D9488" fill-opacity="0.12"/>
+  <!-- Blister pack -->
+  <rect x="74" y="28" width="120" height="124" rx="14" fill="#FFFFFF" stroke="#0F766E" stroke-width="4"/>
+  <rect x="86" y="40" width="96" height="100" rx="8" fill="#F0FDFA" stroke="#5EEAD4" stroke-width="2"/>
+  <!-- Tablets in blister -->
+  <circle cx="114" cy="66" r="14" fill="#0D9488"/><line x1="103" y1="66" x2="125" y2="66" stroke="#FFFFFF" stroke-width="2.5"/>
+  <circle cx="154" cy="66" r="14" fill="#14B8A6"/><line x1="143" y1="66" x2="165" y2="66" stroke="#FFFFFF" stroke-width="2.5"/>
+  <circle cx="114" cy="112" r="14" fill="#14B8A6"/><line x1="103" y1="112" x2="125" y2="112" stroke="#FFFFFF" stroke-width="2.5"/>
+  <circle cx="154" cy="112" r="14" fill="#0D9488"/><line x1="143" y1="112" x2="165" y2="112" stroke="#FFFFFF" stroke-width="2.5"/>
+  <!-- Loose two-tone capsule -->
+  <g transform="rotate(-30 228 112)">
+    <rect x="190" y="96" width="38" height="32" rx="16" fill="#EF4444"/>
+    <rect x="228" y="96" width="38" height="32" rx="16" fill="#F59E0B"/>
+    <rect x="222" y="96" width="12" height="32" fill="#FFFFFF" fill-opacity="0.35"/>
+    <rect x="190" y="96" width="76" height="32" rx="16" stroke="#0F172A" stroke-width="3.5"/>
+  </g>
+</svg>

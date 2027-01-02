@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="320" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ECFCCB"/><stop offset="100%" stop-color="#D9F99D"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="180" fill="url(#bg)"/>
+  <circle cx="65" cy="145" r="52" fill="#65A30D" fill-opacity="0.16"/>
+  <!-- Vitamin Jar -->
+  <rect x="104" y="24" width="68" height="18" rx="5" fill="#F59E0B" stroke="#0F172A" stroke-width="3.5"/>
+  <rect x="92" y="42" width="92" height="114" rx="16" fill="#65A30D" stroke="#0F172A" stroke-width="3.5"/>
+  <rect x="102" y="66" width="72" height="66" rx="8" fill="#FFFFFF"/>
+  <circle cx="138" cy="94" r="18" fill="#FACC15" stroke="#CA8A04" stroke-width="2.5"/>
+  <text x="138" y="100" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="16" fill="#854D0E">D3</text>
+  <!-- Golden Softgels -->
+  <ellipse cx="222" cy="116" rx="22" ry="12" transform="rotate(-25 222 116)" fill="#F59E0B" stroke="#0F172A" stroke-width="3"/>
+  <ellipse cx="232" cy="142" rx="22" ry="12" transform="rotate(12 232 142)" fill="#FACC15" stroke="#0F172A" stroke-width="3"/>
+</svg>
