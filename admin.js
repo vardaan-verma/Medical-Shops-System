@@ -3,9 +3,18 @@ let adminStock = null;
 let adminDocs = [];
 let salesLog = [];
 let consCategory = 'All';
+let lastProcessedMargKey = '';
 
 const addStockDrafts = new Map();
 const consumptionCounts = new Map();
+
+const STORAGE_KEYS = {
+  config: 'fsda_store_config',
+  stock: 'fsda_store_stock',
+  docs: 'fsda_store_docs',
+  sales: 'fsda_store_sales',
+  apiBase: 'fsda_api_base'
+};
 
 const CATEGORY_THEMES = {
   'Tablets & Capsules': {
@@ -37,6 +46,27 @@ const CATEGORY_THEMES = {
 const ADMIN_USER = 'admin_1';
 const ADMIN_PASS = '7017';
 
+async function hydrateLoginHeroBranding() {
+  try {
+    const localCfg = JSON.parse(localStorage.getItem(STORAGE_KEYS.config) || 'null');
+    let cfg = localCfg;
+    if (!cfg) {
+      const res = await fetch('config.json', { cache: 'no-store' });
+      cfg = await res.json();
+    }
+    if (cfg && cfg.store) {
+      const nameEl = document.getElementById('login-hero-store-name');
+      const subEl = document.getElementById('login-hero-store-sub');
+      if (nameEl && cfg.store.tradeName) nameEl.textContent = cfg.store.tradeName;
+      if (subEl && cfg.store.premisesAddress) {
+        subEl.textContent = `${cfg.store.premisesAddress} • Integrated Stock Management, Marg ERP Sync, Counter Billing & Statutory Console.`;
+      }
+    }
+  } catch (e) {
+    // Keep default branding if config is unavailable
+  }
+}
+
 function checkAdminAuth() {
   const isAuthed = sessionStorage.getItem('fsda_admin_auth') === '1';
   const loginScreen = document.getElementById('admin-login-screen');
@@ -56,27 +86,61 @@ function adminLogout() {
   location.reload();
 }
 
+async function verifyCredentials(uid, pwd) {
+  const apiBase = (localStorage.getItem(STORAGE_KEYS.apiBase) || '').trim().replace(/\/+$/, '');
+  if (apiBase) {
+    try {
+      const res = await fetch(`${apiBase}/api/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: uid, password: pwd })
+      });
+      if (res.ok) return true;
+      if (res.status === 401) return false;
+    } catch (err) {
+      // Fallback to offline check if backend is temporarily unreachable
+    }
+  }
+  return uid === ADMIN_USER && pwd === ADMIN_PASS;
+}
+
 async function initAdmin() {
-  document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+  hydrateLoginHeroBranding();
+
+  document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const uid = (document.getElementById('loginUserId').value || '').trim();
     const pwd = document.getElementById('loginPassword').value || '';
     const errEl = document.getElementById('loginErrorMsg');
-    if (uid === ADMIN_USER && pwd === ADMIN_PASS) {
-      errEl.hidden = true;
+    const overlay = document.getElementById('login-loading-overlay');
+    const submitBtn = document.getElementById('loginSubmitBtn');
+
+    errEl.hidden = true;
+    if (submitBtn) submitBtn.disabled = true;
+    if (overlay) overlay.hidden = false;
+
+    const minDelay = new Promise(resolve => setTimeout(resolve, 750));
+    const [valid] = await Promise.all([verifyCredentials(uid, pwd), minDelay]);
+
+    if (valid) {
       sessionStorage.setItem('fsda_admin_auth', '1');
-      checkAdminAuth();
+      await loadAdminData();
+      if (overlay) overlay.hidden = true;
+      document.getElementById('admin-login-screen').hidden = true;
+      document.getElementById('admin-app-shell').hidden = false;
     } else {
+      if (overlay) overlay.hidden = true;
       errEl.hidden = false;
     }
+    if (submitBtn) submitBtn.disabled = false;
   });
+
+  bindMargUploadHandlers();
   checkAdminAuth();
 }
 
-let pendingMargAnalysis = null;
-
 function getApiBase() {
-  const fromStore = localStorage.getItem('fsda_api_base');
+  const fromStore = localStorage.getItem(STORAGE_KEYS.apiBase);
   const fromCfg = adminConfig && adminConfig.apiBaseUrl;
   return (fromStore !== null ? fromStore : (fromCfg || '')).trim().replace(/\/+$/, '');
 }
@@ -85,11 +149,12 @@ async function loadAdminData() {
   try {
     const cfgRes = await fetch('config.json', { cache: 'no-store' });
     const staticConfig = await cfgRes.json();
-    const apiBase = (localStorage.getItem('fsda_api_base') || staticConfig.apiBaseUrl || '').trim().replace(/\/+$/, '');
+    const apiBase = (localStorage.getItem(STORAGE_KEYS.apiBase) || staticConfig.apiBaseUrl || '').trim().replace(/\/+$/, '');
 
     let serverConfig = staticConfig;
     let serverStock = null;
     let serverDocs = null;
+    let serverSales = null;
 
     if (apiBase) {
       try {
@@ -99,6 +164,7 @@ async function loadAdminData() {
           if (bundle.config && bundle.config.store) serverConfig = bundle.config;
           if (bundle.stock && bundle.stock.medicines) serverStock = bundle.stock;
           if (bundle.documents) serverDocs = bundle.documents;
+          if (bundle.sales) serverSales = bundle.sales;
         }
       } catch (apiErr) {
         console.warn('Backend unreachable, using static JSON fallback:', apiErr);
@@ -114,15 +180,29 @@ async function loadAdminData() {
       if (!serverDocs) serverDocs = await docRes.json();
     }
 
-    const localConfig = JSON.parse(localStorage.getItem('fsda_demo_config') || 'null');
-    const localStock = JSON.parse(localStorage.getItem('fsda_demo_stock') || 'null');
-    const localDocs = JSON.parse(localStorage.getItem('fsda_demo_docs') || 'null');
+    const localConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.config) || 'null');
+    const localStock = JSON.parse(localStorage.getItem(STORAGE_KEYS.stock) || 'null');
+    const localDocs = JSON.parse(localStorage.getItem(STORAGE_KEYS.docs) || 'null');
+    const localSales = JSON.parse(localStorage.getItem(STORAGE_KEYS.sales) || 'null');
 
     adminConfig = (localConfig && (localConfig.savedAt || 0) > (serverConfig.savedAt || 0)) ? localConfig : serverConfig;
     adminStock = (localStock && (localStock.savedAt || 0) > (serverStock.savedAt || 0)) ? localStock : serverStock;
     const docsPayload = (localDocs && (localDocs.savedAt || 0) > (serverDocs.savedAt || 0)) ? localDocs : serverDocs;
     adminDocs = docsPayload.documents || [];
-    salesLog = JSON.parse(localStorage.getItem('fsda_demo_sales')) || [];
+
+    if (serverSales && Array.isArray(serverSales.sales)) {
+      const serverTs = serverSales.savedAt || 0;
+      const localTs = localSales && !Array.isArray(localSales) ? (localSales.savedAt || 0) : 0;
+      if (localSales && localTs > serverTs) {
+        salesLog = Array.isArray(localSales) ? localSales : (localSales.sales || []);
+      } else {
+        salesLog = serverSales.sales;
+      }
+    } else if (localSales) {
+      salesLog = Array.isArray(localSales) ? localSales : (localSales.sales || []);
+    } else {
+      salesLog = [];
+    }
 
     (adminStock.medicines || []).forEach((m, i) => {
       if (!m.id) m.id = `m${i + 1}`;
@@ -135,7 +215,15 @@ async function loadAdminData() {
 }
 
 function populateAll() {
+  if (!adminConfig || !adminStock) return;
   document.getElementById('adminLastUpdated').textContent = adminStock.lastUpdatedIST;
+  const headerName = document.getElementById('headerTradeName');
+  if (headerName && adminConfig.store.tradeName) headerName.textContent = adminConfig.store.tradeName;
+  const footerCopy = document.getElementById('footerStoreCopy');
+  if (footerCopy && adminConfig.store.tradeName) {
+    footerCopy.textContent = `© 2027 ${adminConfig.store.tradeName}, Lucknow`;
+  }
+
   const apiEl = document.getElementById('editApiBaseUrl');
   if (apiEl) apiEl.value = getApiBase();
   document.getElementById('hospitalModeToggle').checked = Boolean(adminConfig.hospitalPharmacyMode);
@@ -180,34 +268,49 @@ function switchAdminTab(tabName, btn) {
     btn.classList.remove('text-on-surface-muted', 'hover:bg-surface-subtle');
     btn.classList.add('bg-primary', 'text-on-primary');
   }
-  document.getElementById(`tab-${tabName}`).classList.add('active');
+
+  document.querySelectorAll('.admin-drawer-btn').forEach(db => {
+    const isMatch = db.getAttribute('data-drawer-tab') === tabName;
+    db.classList.toggle('bg-primary', isMatch);
+    db.classList.toggle('text-on-primary', isMatch);
+    db.classList.toggle('text-on-surface-muted', !isMatch);
+  });
+
+  const panel = document.getElementById(`tab-${tabName}`);
+  if (panel) panel.classList.add('active');
   toggleAdminDrawer(false);
 }
 
-function switchStockSubtab(tab) {
-  const isAdd = tab === 'add';
-  document.getElementById('subpanel-add-stock').hidden = !isAdd;
-  document.getElementById('subpanel-consumption').hidden = isAdd;
+function switchUpdateMode(mode) {
+  const isManual = mode === 'manual';
+  document.getElementById('subpanel-add-stock').hidden = !isManual;
+  document.getElementById('subpanel-marg-import').hidden = isManual;
 
   const track = document.getElementById('stock-slider-track');
-  if (track) track.setAttribute('data-active', isAdd ? 'add' : 'consumption');
+  if (track) track.setAttribute('data-active', isManual ? 'add' : 'marg');
 
-  const addBtn = document.getElementById('subtab-add-stock');
-  const consBtn = document.getElementById('subtab-consumption');
-  addBtn.setAttribute('aria-selected', String(isAdd));
-  consBtn.setAttribute('aria-selected', String(!isAdd));
+  const manualBtn = document.getElementById('subtab-add-stock');
+  const margBtn = document.getElementById('subtab-marg-import');
+  manualBtn.setAttribute('aria-selected', String(isManual));
+  margBtn.setAttribute('aria-selected', String(!isManual));
 
-  if (isAdd) {
-    addBtn.classList.add('text-on-primary');
-    addBtn.classList.remove('text-on-surface-muted');
-    consBtn.classList.remove('text-on-primary');
-    consBtn.classList.add('text-on-surface-muted');
+  if (isManual) {
+    manualBtn.classList.add('text-on-primary');
+    manualBtn.classList.remove('text-on-surface-muted');
+    margBtn.classList.remove('text-on-primary');
+    margBtn.classList.add('text-on-surface-muted');
   } else {
-    consBtn.classList.add('text-on-primary');
-    consBtn.classList.remove('text-on-surface-muted');
-    addBtn.classList.remove('text-on-primary');
-    addBtn.classList.add('text-on-surface-muted');
+    margBtn.classList.add('text-on-primary');
+    margBtn.classList.remove('text-on-surface-muted');
+    manualBtn.classList.remove('text-on-primary');
+    manualBtn.classList.add('text-on-surface-muted');
   }
+}
+
+function jumpToMargImport() {
+  switchAdminTab('update-stock', document.getElementById('dtab-update-stock'));
+  switchUpdateMode('marg');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function getISTTimestamp() {
@@ -238,34 +341,58 @@ function isNearExpiry(expiryStr) {
 function saveStockState() {
   adminStock.lastUpdatedIST = getISTTimestamp();
   adminStock.savedAt = Date.now();
-  localStorage.setItem('fsda_demo_stock', JSON.stringify(adminStock));
+  localStorage.setItem(STORAGE_KEYS.stock, JSON.stringify(adminStock));
   const apiBase = getApiBase();
-  fetch(`${apiBase}/api/save-stock`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(adminStock)
-  }).catch(() => {});
+  if (apiBase) {
+    fetch(`${apiBase}/api/save-stock`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(adminStock)
+    }).catch(() => {});
+  }
   document.getElementById('adminLastUpdated').textContent = adminStock.lastUpdatedIST;
   populateAll();
 }
 
 function saveDocsState() {
   const payload = { savedAt: Date.now(), documents: adminDocs };
-  localStorage.setItem('fsda_demo_docs', JSON.stringify(payload));
+  localStorage.setItem(STORAGE_KEYS.docs, JSON.stringify(payload));
   const apiBase = getApiBase();
-  fetch(`${apiBase}/api/save-documents`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
-  }).catch(() => {});
+  if (apiBase) {
+    fetch(`${apiBase}/api/save-documents`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+  }
   renderAdminDocsList();
+}
+
+function saveSalesState() {
+  const payload = { savedAt: Date.now(), sales: salesLog };
+  localStorage.setItem(STORAGE_KEYS.sales, JSON.stringify(payload));
+  const apiBase = getApiBase();
+  if (apiBase) {
+    fetch(`${apiBase}/api/sales`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+  }
+}
+
+function getEntryTotal(entry) {
+  if (!entry) return 0;
+  if (typeof entry.grandTotal === 'number') return entry.grandTotal;
+  if (Array.isArray(entry.items)) return entry.items.reduce((s, it) => s + Number(it.total || 0), 0);
+  return Number(entry.total || 0);
 }
 
 function renderKPIs() {
   const meds = adminStock.medicines || [];
   const lowOut = meds.filter(m => m.status === 'Low Stock' || m.status === 'Out of Stock').length;
   const nearExp = meds.filter(m => isNearExpiry(m.expiryDate)).length;
-  const totalSales = salesLog.reduce((sum, s) => sum + s.total, 0);
+  const totalSales = salesLog.reduce((sum, s) => sum + getEntryTotal(s), 0);
 
   document.getElementById('kpiTotal').textContent = meds.length;
   document.getElementById('kpiLowOut').textContent = lowOut;
@@ -575,7 +702,7 @@ function renderAddStockTab() {
 }
 
 // =====================================================================
-// DAILY CONSUMPTION (Sales Deduction Only)
+// SELL MEDICINES (Billing Summary + Customer Name + Grouped Sales Log)
 // =====================================================================
 function setConsCategory(cat) {
   consCategory = cat;
@@ -607,39 +734,71 @@ function decrementConsumption(id) {
   renderConsumptionTally();
 }
 
+function removeConsumptionItem(id) {
+  consumptionCounts.delete(id);
+  renderConsumptionCatalog();
+  renderConsumptionTally();
+}
+
 function clearConsumptionTally() {
   consumptionCounts.clear();
+  const nameInput = document.getElementById('sellCustomerName');
+  if (nameInput) nameInput.value = '';
   renderConsumptionCatalog();
   renderConsumptionTally();
 }
 
 function commitDailyConsumptionSold() {
   if (consumptionCounts.size === 0) return;
-  let totalDeducted = 0;
-  let itemsSold = 0;
+  let totalUnits = 0;
+  let grandTotal = 0;
+  const billItems = [];
+
+  const customerInput = document.getElementById('sellCustomerName');
+  const customerName = ((customerInput && customerInput.value) || '').trim() || 'Walk-in Customer';
   const nowTime = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
 
   consumptionCounts.forEach((qty, id) => {
     const med = (adminStock.medicines || []).find(m => m.id === id);
     if (med && qty > 0) {
       const deduct = Math.min(med.qty ?? 0, qty);
+      if (deduct <= 0) return;
       med.qty = Math.max(0, (med.qty ?? 0) - deduct);
       med.status = computeStatus(med.qty);
-      totalDeducted += deduct;
-      itemsSold++;
       const unitMrp = Number(med.mrp || 0);
-      salesLog.unshift({ time: nowTime, name: med.brandName || med.name, qty: deduct, mrp: unitMrp, total: unitMrp * deduct });
+      const lineTotal = unitMrp * deduct;
+      totalUnits += deduct;
+      grandTotal += lineTotal;
+      billItems.push({
+        name: med.brandName || med.name,
+        qty: deduct,
+        mrp: unitMrp,
+        total: lineTotal
+      });
     }
   });
 
-  localStorage.setItem('fsda_demo_sales', JSON.stringify(salesLog));
+  if (billItems.length === 0) return;
+
+  salesLog.unshift({
+    billId: 'BILL-' + Date.now(),
+    time: nowTime,
+    customerName,
+    items: billItems,
+    totalUnits,
+    grandTotal
+  });
+
+  saveSalesState();
   consumptionCounts.clear();
+  if (customerInput) customerInput.value = '';
   saveStockState();
-  showToast(`Sold ${totalDeducted} unit(s) across ${itemsSold} item(s)!`);
+  showToast(`Sold ${totalUnits} unit(s) across ${billItems.length} item(s) to ${customerName}!`);
 }
 
 function renderConsumptionCatalog() {
   const gridEl = document.getElementById('consumption-catalog-grid');
+  if (!gridEl) return;
   const q = (document.getElementById('consumption-search').value || '').toLowerCase().trim();
   const filtered = (adminStock.medicines || []).filter(m => {
     const catOk = consCategory === 'All' || m.category === consCategory;
@@ -665,7 +824,7 @@ function renderConsumptionCatalog() {
         <div class="relative overflow-hidden p-gutter-md flex flex-col justify-between gap-gutter-md flex-1 min-h-36 ${theme.bg}">
           <div class="absolute -right-2 -bottom-2 opacity-20 pointer-events-none ${theme.iconColor}">${theme.svg}</div>
           <div class="relative z-10 flex items-center justify-between gap-1">
-            <span class="font-label text-label-sm px-2.5 py-0.5 rounded-full ${count > 0 ? 'bg-primary text-on-primary' : 'bg-surface text-on-surface-muted border border-outline-subtle'} tabular-nums">${count > 0 ? `×${count} selected` : (isOut ? 'Unavailable' : 'Tap to add')}</span>
+            <span class="font-label text-label-sm px-2.5 py-0.5 rounded-full ${count > 0 ? 'bg-primary text-on-primary' : 'bg-surface text-on-surface-muted border border-outline-subtle'} tabular-nums">${count > 0 ? `×${count} in bill` : (isOut ? 'Unavailable' : 'Tap to add')}</span>
             <span class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-surface text-on-surface border border-outline-subtle tabular-nums">${stockQty} left</span>
           </div>
           <div class="relative z-10 flex flex-col gap-1">
@@ -691,39 +850,118 @@ function renderConsumptionCatalog() {
 
 function renderConsumptionTally() {
   const summaryEl = document.getElementById('consumption-tally-summary');
-  const chipsEl = document.getElementById('consumption-tally-chips');
+  const itemsEl = document.getElementById('sell-billing-items');
+  const grandTotalEl = document.getElementById('sell-grand-total');
   const soldBtn = document.getElementById('consumption-sold-btn');
 
   let totalUnits = 0;
-  const chips = [];
+  let grandTotal = 0;
+  const rows = [];
+
   consumptionCounts.forEach((qty, id) => {
     const med = (adminStock.medicines || []).find(m => m.id === id);
     if (!med || qty <= 0) return;
+    const unitMrp = Number(med.mrp || 0);
+    const lineTotal = unitMrp * qty;
+    const maxQty = Number(med.qty) || 0;
     totalUnits += qty;
-    chips.push(`<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container border border-brand-teal font-label text-label-sm">${med.brandName || med.name} ×${qty}</span>`);
+    grandTotal += lineTotal;
+
+    rows.push(`
+      <div class="bg-surface/90 border border-outline-subtle rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="min-w-0 flex-1">
+          <div class="font-headline text-sm font-bold text-on-surface truncate">${med.brandName || med.name}</div>
+          <div class="text-xs text-on-surface-muted tabular-nums">${med.packSize || ''} • ₹${unitMrp.toFixed(2)} / unit (${maxQty} available)</div>
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="inline-flex items-center gap-1 bg-surface-subtle border border-outline rounded-full p-0.5">
+            <button type="button" onclick="decrementConsumption('${med.id}')" aria-label="Decrease ${med.brandName || med.name}" class="w-7 h-7 rounded-full hover:bg-error-container hover:text-error font-bold text-sm flex items-center justify-center transition-colors">−</button>
+            <span class="w-8 text-center font-headline text-sm font-bold tabular-nums">${qty}</span>
+            <button type="button" onclick="incrementConsumption('${med.id}')" ${qty >= maxQty ? 'disabled' : ''} aria-label="Increase ${med.brandName || med.name}" class="w-7 h-7 rounded-full bg-primary text-on-primary hover:bg-brand-teal disabled:opacity-40 font-bold text-sm flex items-center justify-center transition-colors">+</button>
+          </div>
+          <div class="w-20 text-right font-headline text-sm font-bold text-primary tabular-nums">₹${lineTotal.toFixed(2)}</div>
+          <button type="button" onclick="removeConsumptionItem('${med.id}')" aria-label="Remove item" class="text-on-surface-muted hover:text-error p-1">
+            <span class="material-symbols-outlined text-base">close</span>
+          </button>
+        </div>
+      </div>`);
   });
 
-  if (summaryEl) summaryEl.textContent = `${consumptionCounts.size} item${consumptionCounts.size === 1 ? '' : 's'} selected • ${totalUnits} unit${totalUnits === 1 ? '' : 's'} total`;
-  if (chipsEl) chipsEl.innerHTML = chips.length > 0 ? chips.join('') : `<span class="font-body text-body-sm text-on-surface-muted">Click any medicine card above to increment its dispensed quantity.</span>`;
+  if (summaryEl) summaryEl.textContent = `${rows.length} item${rows.length === 1 ? '' : 's'} selected • ${totalUnits} unit${totalUnits === 1 ? '' : 's'} total`;
+  if (itemsEl) {
+    itemsEl.innerHTML = rows.length > 0
+      ? rows.join('')
+      : `<p class="font-body text-body-sm text-on-surface-muted py-2">Click any medicine card above to add it to this bill.</p>`;
+  }
+  if (grandTotalEl) grandTotalEl.textContent = `₹${grandTotal.toFixed(2)}`;
   if (soldBtn) soldBtn.disabled = totalUnits === 0;
 }
 
 function renderSalesLog() {
-  const tbody = document.getElementById('salesLogBody');
-  if (!tbody) return;
+  const container = document.getElementById('salesLogContainer');
+  if (!container) return;
+
   if (salesLog.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="5" class="px-3 py-4 text-center text-on-surface-muted">No sales recorded today.</td></tr>';
+    container.innerHTML = '<div class="border border-outline-subtle rounded-xl px-4 py-6 text-center text-sm text-on-surface-muted bg-surface-subtle">No sales recorded today.</div>';
     return;
   }
-  tbody.innerHTML = salesLog.map(s => `
-    <tr><td class="px-3 py-2">${s.time}</td><td class="px-3 py-2"><strong>${s.name}</strong></td><td class="px-3 py-2 tabular-nums">${s.qty}</td><td class="px-3 py-2 tabular-nums">₹${Number(s.mrp).toFixed(2)}</td><td class="px-3 py-2 tabular-nums"><strong>₹${Number(s.total).toFixed(2)}</strong></td></tr>`).join('');
+
+  // Normalize any flat legacy entry into grouped bill structure for cohesive rendering
+  const bills = salesLog.map(entry => {
+    if (Array.isArray(entry.items)) return entry;
+    return {
+      billId: entry.billId || '',
+      time: entry.time || '',
+      customerName: entry.customerName || 'Walk-in Customer',
+      items: [{ name: entry.name, qty: entry.qty, mrp: entry.mrp, total: entry.total }],
+      totalUnits: entry.qty || 1,
+      grandTotal: entry.total || 0
+    };
+  });
+
+  container.innerHTML = `
+    <div class="border border-outline-subtle rounded-xl overflow-hidden divide-y divide-outline-subtle bg-surface">
+      ${bills.map(bill => {
+        const isGroup = bill.items.length > 1;
+        const borderAccent = isGroup ? 'border-l-4 border-l-brand-teal bg-surface-mint/45' : 'border-l-4 border-l-outline';
+        const customer = bill.customerName || 'Walk-in Customer';
+        return `
+          <div class="${borderAccent} px-3.5 py-3 flex flex-col gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-full bg-surface border border-outline-subtle font-semibold text-on-surface-muted tabular-nums">${bill.time}</span>
+                <span class="inline-flex items-center gap-1 font-headline text-sm font-bold text-on-surface">
+                  <span class="material-symbols-outlined text-base text-primary">person</span>
+                  <span>${customer}</span>
+                </span>
+                ${isGroup ? `<span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-semibold">${bill.items.length} medicines sold together</span>` : ''}
+              </div>
+              <div class="font-headline text-sm font-bold text-primary tabular-nums">
+                Bill Total: ₹${Number(bill.grandTotal || 0).toFixed(2)}
+              </div>
+            </div>
+
+            <div class="ml-1 pl-3 border-l-2 ${isGroup ? 'border-brand-teal/50' : 'border-outline-subtle'} divide-y divide-outline-subtle/60 bg-surface/85 rounded-lg border border-outline-subtle/70">
+              ${bill.items.map(it => `
+                <div class="px-3 py-1.5 grid grid-cols-12 items-center text-xs sm:text-sm gap-2">
+                  <div class="col-span-6 font-semibold text-on-surface truncate">${it.name}</div>
+                  <div class="col-span-2 text-right text-on-surface-muted tabular-nums">×${it.qty}</div>
+                  <div class="col-span-2 text-right text-on-surface-muted tabular-nums">₹${Number(it.mrp || 0).toFixed(2)}</div>
+                  <div class="col-span-2 text-right font-semibold text-on-surface tabular-nums">₹${Number(it.total || 0).toFixed(2)}</div>
+                </div>`).join('')}
+            </div>
+          </div>`;
+      }).join('')}
+    </div>`;
 }
 
 function clearSalesLog() {
   salesLog = [];
-  localStorage.removeItem('fsda_demo_sales');
+  saveSalesState();
   renderKPIs();
   renderSalesLog();
+  showToast('Sales log cleared.');
 }
 
 // =====================================================================
@@ -785,7 +1023,7 @@ function deleteAdminDoc(idx) {
 }
 
 // =====================================================================
-// FULL INVENTORY LEDGER & CSV
+// FULL INVENTORY LEDGER & MARG WEEKLY REPORT AUTO-UPDATER
 // =====================================================================
 function renderAdminStockTable() {
   const tbody = document.getElementById('adminStockBody');
@@ -833,37 +1071,49 @@ function confirmNoChange() {
   showToast('Weekly stock timestamp updated (IST)!');
 }
 
-document.getElementById('margFileInput').addEventListener('change', async (e) => {
-  const file = e.target.files[0];
+async function processMargReportFile(file, forceRun) {
   if (!file) return;
+  const fileKey = `${file.name}:${file.size}:${file.lastModified}`;
+  if (!forceRun && lastProcessedMargKey === fileKey) return;
+
   const statusEl = document.getElementById('margStatusText');
-  statusEl.textContent = `Analyzing "${file.name}"...`;
+  const analyzeBtn = document.getElementById('margAnalyzeBtn');
+  if (analyzeBtn) analyzeBtn.disabled = true;
+  statusEl.textContent = `Analyzing "${file.name}" & updating stock automatically...`;
 
   const apiBase = getApiBase();
   if (apiBase) {
     try {
       const fd = new FormData();
       fd.append('file', file);
-      const res = await fetch(`${apiBase}/api/marg/analyze`, { method: 'POST', body: fd });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || 'Marg analysis failed');
-      pendingMargAnalysis = data;
-      renderMargAnalysisPreview(data);
-      statusEl.textContent = `Analyzed via Render backend: "${file.name}"`;
+      const analyzeRes = await fetch(`${apiBase}/api/marg/analyze`, { method: 'POST', body: fd });
+      const analysis = await analyzeRes.json();
+      if (!analyzeRes.ok) throw new Error(analysis.detail || 'Marg analysis failed');
+
+      if (analysis.mergedMedicines) {
+        adminStock.medicines = analysis.mergedMedicines;
+        saveStockState();
+      }
+      lastProcessedMargKey = fileKey;
+      renderMargAnalysisPreview(analysis);
+      statusEl.textContent = `Analyzed & updated from "${file.name}" via backend.`;
+      showToast('Marg report analyzed & stock automatically updated!');
+      if (analyzeBtn) analyzeBtn.disabled = false;
       return;
     } catch (err) {
       if (file.name.toLowerCase().endsWith('.xlsx') || file.name.toLowerCase().endsWith('.xlsm')) {
         statusEl.textContent = `Error: ${err.message}`;
-        showToast('Excel (.xlsx) requires Render backend URL in Settings.');
+        showToast('Excel (.xlsx) requires live Backend API URL in Settings.');
+        if (analyzeBtn) analyzeBtn.disabled = false;
         return;
       }
     }
   }
 
-  // Fallback client-side Marg CSV analyzer when running statically without Render
   if (file.name.toLowerCase().endsWith('.xlsx') || file.name.toLowerCase().endsWith('.xlsm')) {
-    statusEl.textContent = 'Connect your Render Backend URL in Settings to analyze .xlsx Excel files (or upload .csv).';
-    showToast('Connect Render Backend URL for .xlsx support!');
+    statusEl.textContent = 'Connect your Backend API URL in Settings to analyze .xlsx Excel files (or upload .csv).';
+    showToast('Connect Backend API URL for .xlsx support!');
+    if (analyzeBtn) analyzeBtn.disabled = false;
     return;
   }
 
@@ -871,16 +1121,45 @@ document.getElementById('margFileInput').addEventListener('change', async (e) =>
   reader.onload = (evt) => {
     try {
       const analysis = analyzeMargCsvLocally(evt.target.result);
-      pendingMargAnalysis = analysis;
+      if (analysis.mergedMedicines) {
+        adminStock.medicines = analysis.mergedMedicines;
+        saveStockState();
+      }
+      lastProcessedMargKey = fileKey;
       renderMargAnalysisPreview(analysis);
-      statusEl.textContent = `Analyzed locally: "${file.name}"`;
+      statusEl.textContent = `Analyzed & stock updated automatically from "${file.name}".`;
+      showToast('Marg report analyzed & stock automatically updated!');
     } catch (err) {
       statusEl.textContent = err.message;
       showToast(err.message);
+    } finally {
+      if (analyzeBtn) analyzeBtn.disabled = false;
     }
   };
   reader.readAsText(file);
-});
+}
+
+function bindMargUploadHandlers() {
+  const input = document.getElementById('margFileInput');
+  const form = document.getElementById('margUploadForm');
+  if (input) {
+    input.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) processMargReportFile(file, false);
+    });
+  }
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const file = input && input.files[0];
+      if (!file) {
+        showToast('Please select a Marg .xlsx or .csv report file first.');
+        return;
+      }
+      processMargReportFile(file, true);
+    });
+  }
+}
 
 function analyzeMargCsvLocally(text) {
   const lines = text.split(/\r?\n/).filter(l => l.trim());
@@ -1000,29 +1279,21 @@ function renderMargAnalysisPreview(data) {
         <td class="px-3 py-2 font-semibold">${n.name}</td>
         <td class="px-3 py-2 tabular-nums"><strong>${n.qty} units</strong></td>
         <td class="px-3 py-2 tabular-nums">${n.batchNo} • ${n.expiryDate}</td>
-        <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-semibold">New Entry</span></td>
+        <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-semibold">New Added</span></td>
       </tr>`);
   });
   if (rows.length === 0) {
-    rows.push('<tr><td colspan="4" class="px-3 py-3 text-center text-on-surface-muted">All items in this Marg report already match current stock.</td></tr>');
+    rows.push('<tr><td colspan="4" class="px-3 py-3 text-center text-on-surface-muted">All items in this Marg report already matched current stock.</td></tr>');
   }
   document.getElementById('margPreviewBody').innerHTML = rows.join('');
   document.getElementById('margAnalysisBox').hidden = false;
 }
 
 function discardMargAnalysis() {
-  pendingMargAnalysis = null;
+  lastProcessedMargKey = '';
   document.getElementById('margAnalysisBox').hidden = true;
   document.getElementById('margFileInput').value = '';
   document.getElementById('margStatusText').textContent = '';
-}
-
-function applyMargAnalysis() {
-  if (!pendingMargAnalysis || !pendingMargAnalysis.mergedMedicines) return;
-  adminStock.medicines = pendingMargAnalysis.mergedMedicines;
-  saveStockState();
-  discardMargAnalysis();
-  showToast('Marg weekly stock report applied & synced!');
 }
 
 function downloadSampleMargCsv() {
@@ -1043,7 +1314,7 @@ function downloadSampleMargCsv() {
 document.getElementById('adminDetailsForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const apiUrlVal = (document.getElementById('editApiBaseUrl').value || '').trim().replace(/\/+$/, '');
-  localStorage.setItem('fsda_api_base', apiUrlVal);
+  localStorage.setItem(STORAGE_KEYS.apiBase, apiUrlVal);
   adminConfig.apiBaseUrl = apiUrlVal;
   adminConfig.hospitalPharmacyMode = document.getElementById('hospitalModeToggle').checked;
   adminConfig.store.tradeName = document.getElementById('editTradeName').value.trim();
@@ -1056,14 +1327,17 @@ document.getElementById('adminDetailsForm').addEventListener('submit', (e) => {
   adminConfig.store.phone = document.getElementById('editPhone').value.trim();
 
   adminConfig.savedAt = Date.now();
-  localStorage.setItem('fsda_demo_config', JSON.stringify(adminConfig));
+  localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(adminConfig));
   const apiBase = getApiBase();
-  fetch(`${apiBase}/api/save-config`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(adminConfig)
-  }).catch(() => {});
-  showToast('Settings & Render Backend URL saved!');
+  if (apiBase) {
+    fetch(`${apiBase}/api/save-config`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(adminConfig)
+    }).catch(() => {});
+  }
+  populateAll();
+  showToast('Store settings saved & synced!');
 });
 
 function downloadJson(type) {
@@ -1079,14 +1353,6 @@ function triggerDownload(content, filename, mime) {
   a.download = filename;
   a.click();
   URL.revokeObjectURL(url);
-}
-
-function resetDemoData() {
-  localStorage.removeItem('fsda_demo_config');
-  localStorage.removeItem('fsda_demo_stock');
-  localStorage.removeItem('fsda_demo_sales');
-  localStorage.removeItem('fsda_demo_docs');
-  location.reload();
 }
 
 function showToast(msg) {

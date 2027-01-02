@@ -36,9 +36,9 @@ async function initPortal() {
       if (!serverDocs) serverDocs = await docRes.json();
     }
 
-    const localConfig = JSON.parse(localStorage.getItem('fsda_demo_config') || 'null');
-    const localStock = JSON.parse(localStorage.getItem('fsda_demo_stock') || 'null');
-    const localDocs = JSON.parse(localStorage.getItem('fsda_demo_docs') || 'null');
+    const localConfig = JSON.parse(localStorage.getItem('fsda_store_config') || 'null');
+    const localStock = JSON.parse(localStorage.getItem('fsda_store_stock') || 'null');
+    const localDocs = JSON.parse(localStorage.getItem('fsda_store_docs') || 'null');
 
     appConfig = (localConfig && (localConfig.savedAt || 0) > (serverConfig.savedAt || 0))
       ? localConfig

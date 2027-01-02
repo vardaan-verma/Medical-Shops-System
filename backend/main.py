@@ -141,14 +141,18 @@ async def save_documents(request: Request) -> dict[str, Any]:
 
 @app.get("/api/sales")
 def get_sales() -> dict[str, Any]:
-    return _read_json("sales.json", {"sales": []})
+    return _read_json("sales.json", {"savedAt": 0, "sales": []})
 
 
 @app.post("/api/sales")
 async def save_sales(request: Request) -> dict[str, Any]:
     data = await request.json()
-    _write_json("sales.json", {"sales": data.get("sales", [])})
-    return {"ok": True}
+    payload = {
+        "savedAt": int(time.time() * 1000),
+        "sales": data.get("sales", []),
+    }
+    _write_json("sales.json", payload)
+    return {"ok": True, **payload}
 
 
 @app.post("/api/marg/analyze")
