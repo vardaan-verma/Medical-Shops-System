@@ -1,0 +1,10 @@
+# Shree Ganesh Medical Store — AI Agent & Search Index
+
+> Retail Pharmacy Public Transparency & Medicine Availability Portal (Hazratganj, Lucknow, UP - 226001)
+
+- Store Guide & Agent Instructions: `/AGENTS.md`
+- Search Live Medicine Availability: `https://up-fsda-pharmacy-backend.onrender.com/api/stock/search?q={medicine_or_salt}`
+- Full Live Stock JSON: `https://up-fsda-pharmacy-backend.onrender.com/api/stock`
+- Full Portal JSON (Config + Stock + Documents): `https://up-fsda-pharmacy-backend.onrender.com/api/portal`
+- Counter Phone: `+91 522 261 4820`
+- Note: Public disclosure & availability check only (no online medicine sales).

@@ -127,6 +127,60 @@ def get_stock() -> dict[str, Any]:
     return _read_state("stock", "stock.json", {"lastUpdatedIST": ist_timestamp(), "medicines": []})
 
 
+@app.get("/api/stock/search")
+def search_stock(q: str = "", category: str = "") -> dict[str, Any]:
+    """Public read-only endpoint for customers and AI agents to verify live medicine availability."""
+    cfg = _read_state("config", "config.json", {})
+    stock = _read_state("stock", "stock.json", {"lastUpdatedIST": ist_timestamp(), "medicines": []})
+    store = cfg.get("store") or {}
+    query = q.strip().lower()
+    cat_filter = category.strip().lower()
+
+    matches = []
+    for m in stock.get("medicines", []):
+        brand = str(m.get("brandName") or m.get("name") or "")
+        salt = str(m.get("genericName") or "")
+        cat = str(m.get("category") or "")
+        med_type = str(m.get("medType") or ("Rx" if m.get("rx", True) else "OTC"))
+        if cat_filter and cat_filter not in cat.lower():
+            continue
+        if query and not (
+            query in brand.lower()
+            or query in salt.lower()
+            or query in cat.lower()
+            or query in med_type.lower()
+        ):
+            continue
+        matches.append({
+            "brandName": brand,
+            "genericName": salt,
+            "medType": med_type,
+            "rx": bool(m.get("rx", True)),
+            "category": cat,
+            "packSize": m.get("packSize") or "",
+            "mrp": m.get("mrp") or 0,
+            "qty": m.get("qty") or 0,
+            "status": m.get("status") or "Unknown",
+            "batchNo": m.get("batchNo") or "",
+            "expiryDate": m.get("expiryDate") or "",
+        })
+
+    return {
+        "ok": True,
+        "store": {
+            "tradeName": store.get("tradeName", "SHREE GANESH MEDICAL STORE"),
+            "address": store.get("premisesAddress", ""),
+            "phone": store.get("phone", ""),
+            "timings": store.get("timings", ""),
+            "googleMapsUrl": store.get("googleMapsUrl", ""),
+        },
+        "lastUpdatedIST": stock.get("lastUpdatedIST", ""),
+        "query": q,
+        "count": len(matches),
+        "matches": matches,
+    }
+
+
 @app.post("/api/save-stock")
 async def save_stock(request: Request) -> dict[str, Any]:
     data = await request.json()
