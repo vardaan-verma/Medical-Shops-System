@@ -57,6 +57,17 @@ def _write_json(filename: str, data: dict[str, Any]) -> None:
         f.write("\n")
 
 
+@app.get("/")
+def root() -> dict[str, Any]:
+    return {
+        "ok": True,
+        "service": "UP FSDA Pharmacy Compliance Backend",
+        "health": "/api/health",
+        "portal": "/api/portal",
+        "timeIST": ist_timestamp(),
+    }
+
+
 @app.get("/api/health")
 def health() -> dict[str, Any]:
     return {"ok": True, "service": "up-fsda-pharmacy-backend", "timeIST": ist_timestamp()}
