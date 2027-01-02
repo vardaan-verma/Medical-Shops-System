@@ -1,5 +1,5 @@
 {
-  "apiBaseUrl": "",
+  "apiBaseUrl": "https://up-fsda-pharmacy-backend.onrender.com",
   "hospitalPharmacyMode": false,
   "store": {
     "tradeName": "SHREE GANESH MEDICAL STORE",
