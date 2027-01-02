@@ -200,7 +200,6 @@ function populateAll() {
 
   const apiEl = document.getElementById('editApiBaseUrl');
   if (apiEl) apiEl.value = getApiBase();
-  document.getElementById('hospitalModeToggle').checked = Boolean(adminConfig.hospitalPharmacyMode);
   document.getElementById('editTradeName').value = adminConfig.store.tradeName || '';
   document.getElementById('editLegalName').value = adminConfig.store.legalFirmName || '';
   document.getElementById('editForm20').value = adminConfig.licences.form20 || '';
@@ -390,6 +389,7 @@ function toggleAddStockSelection(id) {
     addStockDrafts.set(id, {
       isNew: false,
       category: normalizeCategoryKey(med.category, med),
+      medType: getMedicineTypeLabel(med),
       batchNo: med.batchNo || `BTH-2026-${med.id.toUpperCase()}`,
       mfgDate: med.mfgDate || '2026-10',
       expDate: med.expiryDate || '2028-10',
@@ -411,6 +411,7 @@ function addNewMedicineDraft(initialName) {
     brandName: cleanName,
     genericName: '',
     category: 'Tablets',
+    medType: 'Rx',
     rx: true,
     packSize: 'Strip of 10',
     manufacturer: '',
@@ -428,8 +429,9 @@ function updateAddStockField(id, field, value) {
   if (!draft) return;
   if (field === 'price' || field === 'qty') {
     draft[field] = Math.max(0, parseFloat(value) || 0);
-  } else if (field === 'rx') {
-    draft.rx = value === 'true';
+  } else if (field === 'medType') {
+    draft.medType = value;
+    draft.rx = !String(value || '').toLowerCase().includes('otc');
   } else {
     draft[field] = value;
     if (field === 'category') renderAddStockForms();
@@ -482,6 +484,10 @@ function renderAddStockSearchResults() {
     html += matches.map(m => {
       const isSelected = addStockDrafts.has(m.id);
       const iconHtml = typeof getMedicineIconHtml === 'function' ? getMedicineIconHtml(m) : '';
+      const typeBadge = typeof getMedicineTypeBadgeHtml === 'function' ? getMedicineTypeBadgeHtml(m) : '';
+      const qtyNum = Number(m.qty ?? 0);
+      const isLowOut = qtyNum <= 5;
+      const isExp = isNearExpiry(m.expiryDate);
       return `
         <button
           type="button"
@@ -491,12 +497,18 @@ function renderAddStockSearchResults() {
           <div class="flex items-center gap-2.5 min-w-0">
             ${iconHtml}
             <div class="min-w-0">
-              <div class="font-label text-label-md text-on-surface truncate">${m.brandName || m.name}</div>
-              <div class="font-body text-body-sm text-on-surface-muted truncate">${m.genericName || ''}</div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-label text-label-md text-on-surface truncate">${m.brandName || m.name}</span>
+                ${typeBadge}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 font-body text-body-sm text-on-surface-muted truncate">
+                <span>${m.genericName || ''}</span>
+                ${isExp ? '<span class="px-1.5 py-0.2 rounded-full bg-red-100 text-red-700 text-[10px] font-bold">Near Exp</span>' : ''}
+              </div>
             </div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <span class="font-label text-label-sm text-on-surface-muted tabular-nums">${m.qty ?? 0}</span>
+            <span class="font-label text-label-sm px-2 py-0.5 rounded-full tabular-nums ${isLowOut ? 'bg-orange-100 text-orange-700 font-bold' : 'text-on-surface-muted'}">${qtyNum}</span>
             <span class="font-label text-label-sm px-2.5 py-0.5 rounded-full ${isSelected ? 'bg-primary text-on-primary' : 'bg-surface text-primary border border-outline'}">
               ${isSelected ? 'Selected' : '+ Select'}
             </span>
@@ -535,6 +547,7 @@ function renderAddStockForms() {
   addStockDrafts.forEach((draft, id) => {
     const catMeta = getMedicineCategoryMeta({ category: draft.category, brandName: draft.brandName });
     const catOptionsHtml = MEDICINE_CATEGORIES.map(c => `<option value="${c.key}" ${draft.category === c.key ? 'selected' : ''}>${c.label}</option>`).join('');
+    const draftTypeBadge = getMedicineTypeBadgeHtml({ medType: draft.medType, rx: draft.rx });
 
     if (draft.isNew) {
       cards.push(`
@@ -542,9 +555,10 @@ function renderAddStockForms() {
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-caduceus-green/40 pb-2">
             <div class="flex items-center gap-2.5">
               <img src="${catMeta.image}" alt="${catMeta.label}" class="w-12 h-9 rounded-lg object-cover border ${catMeta.border}" />
-              <div>
+              <div class="flex flex-wrap items-center gap-1.5">
                 <span class="px-2 py-0.5 rounded-full bg-primary text-on-primary text-[10px] font-bold">NEW MEDICINE</span>
-                <span class="ml-1 font-headline text-title-md text-on-surface">${draft.brandName || 'New Entry'}</span>
+                <span class="font-headline text-title-md text-on-surface">${draft.brandName || 'New Entry'}</span>
+                ${draftTypeBadge}
               </div>
             </div>
             <button type="button" onclick="toggleAddStockSelection('${id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-error hover:bg-error-container text-xs font-semibold">
@@ -559,11 +573,8 @@ function renderAddStockForms() {
                 ${catOptionsHtml}
               </select>
             </div>
-            <div><label class="font-label text-label-sm text-on-surface-muted">Type</label>
-              <select onchange="updateAddStockField('${id}', 'rx', this.value)" class="w-full px-2.5 py-1.5 bg-surface border border-outline rounded-lg text-sm">
-                <option value="true" ${draft.rx ? 'selected' : ''}>Rx</option>
-                <option value="false" ${!draft.rx ? 'selected' : ''}>OTC</option>
-              </select>
+            <div><label class="font-label text-label-sm text-on-surface-muted">Type (Type or Pick e.g. Rx, OTC, Tablet)</label>
+              <input type="text" list="med-type-suggestions" value="${escapeMedHtml(draft.medType || '')}" oninput="updateAddStockField('${id}', 'medType', this.value)" placeholder="Rx, OTC, 500mg..." class="w-full px-2.5 py-1.5 bg-surface border border-outline rounded-lg text-sm" />
             </div>
             <div><label class="font-label text-label-sm text-on-surface-muted">Pack Size</label><input type="text" value="${draft.packSize}" oninput="updateAddStockField('${id}', 'packSize', this.value)" class="w-full px-2.5 py-1.5 bg-surface border border-outline rounded-lg text-sm" /></div>
             <div><label class="font-label text-label-sm text-on-surface-muted">Batch No.</label><input type="text" value="${draft.batchNo}" oninput="updateAddStockField('${id}', 'batchNo', this.value)" class="w-full px-2.5 py-1.5 bg-surface border border-outline rounded-lg text-sm" /></div>
@@ -585,18 +596,24 @@ function renderAddStockForms() {
 
     const med = (adminStock.medicines || []).find(m => m.id === id);
     if (!med) return;
+    const isLow = Number(draft.qty) <= 5;
+    const isExp = isNearExpiry(draft.expDate);
     cards.push(`
       <div class="bg-surface-subtle border border-outline-subtle rounded-2xl p-gutter-md flex flex-col gap-gutter-md pop-in">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-subtle pb-2">
           <div class="flex items-center gap-2.5">
             <img src="${catMeta.image}" alt="${catMeta.label}" class="w-12 h-9 rounded-lg object-cover border ${catMeta.border}" />
             <div class="flex flex-col gap-0.5">
-              <span class="font-headline text-title-md text-on-surface">${med.brandName || med.name}</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-headline text-title-md text-on-surface">${med.brandName || med.name}</span>
+                ${draftTypeBadge}
+              </div>
               <div class="flex flex-wrap items-center gap-2">
                 <span class="px-2 py-0.5 rounded-full ${catMeta.badgeBg} ${catMeta.badgeText} font-label text-[11px]">${catMeta.label}</span>
-                <span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums">
+                <span class="px-2 py-0.5 rounded-full font-label text-label-sm tabular-nums ${isLow ? 'bg-orange-100 text-orange-800 border border-orange-300' : 'bg-primary-container text-on-primary-container'}">
                   Current Stock: ${med.qty ?? 0} units
                 </span>
+                ${isExp ? '<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 border border-red-300 font-label text-[11px] font-bold">Near Expiry</span>' : ''}
               </div>
             </div>
           </div>
@@ -611,9 +628,11 @@ function renderAddStockForms() {
               ${catOptionsHtml}
             </select>
           </div>
+          <div><label class="font-label text-label-sm text-on-surface-muted">Type (Editable)</label>
+            <input type="text" list="med-type-suggestions" value="${escapeMedHtml(draft.medType || '')}" oninput="updateAddStockField('${med.id}', 'medType', this.value)" placeholder="Rx, OTC, Tablet..." class="w-full px-2.5 py-1.5 bg-surface border border-outline rounded-lg text-sm" />
+          </div>
           <div><label class="font-label text-label-sm text-on-surface-muted">Batch Number</label><input type="text" value="${draft.batchNo}" oninput="updateAddStockField('${med.id}', 'batchNo', this.value)" class="w-full px-2.5 py-1.5 bg-surface border border-outline rounded-lg text-sm" /></div>
-          <div><label class="font-label text-label-sm text-on-surface-muted">Mfg Date</label><input type="month" value="${draft.mfgDate}" oninput="updateAddStockField('${med.id}', 'mfgDate', this.value)" class="w-full px-2.5 py-1.5 bg-surface border border-outline rounded-lg text-sm" /></div>
-          <div><label class="font-label text-label-sm text-on-surface-muted">Expiry Date</label><input type="month" value="${draft.expDate}" oninput="updateAddStockField('${med.id}', 'expDate', this.value)" class="w-full px-2.5 py-1.5 bg-surface border border-outline rounded-lg text-sm" /></div>
+          <div><label class="font-label text-label-sm ${isExp ? 'text-red-600 font-bold' : 'text-on-surface-muted'}">Expiry Date</label><input type="month" value="${draft.expDate}" oninput="updateAddStockField('${med.id}', 'expDate', this.value)" class="w-full px-2.5 py-1.5 bg-surface border ${isExp ? 'border-red-400 text-red-700' : 'border-outline'} rounded-lg text-sm" /></div>
           <div><label class="font-label text-label-sm text-on-surface-muted">MRP (₹)</label><input type="number" min="1" step="0.01" value="${draft.price}" oninput="updateAddStockField('${med.id}', 'price', this.value)" class="w-full px-2.5 py-1.5 bg-surface border border-outline rounded-lg text-sm" /></div>
           <div>
             <label class="font-label text-label-sm text-primary font-semibold">Total Present Qty</label>
@@ -635,13 +654,17 @@ function submitDynamicAddStock() {
   let newCreatedCount = 0;
 
   addStockDrafts.forEach((draft, id) => {
+    const cleanType = (draft.medType || '').trim() || (draft.rx ? 'Rx' : 'OTC');
+    const isRx = !cleanType.toLowerCase().includes('otc');
+
     if (draft.isNew) {
       const bName = (draft.brandName || '').trim();
       if (!bName) return;
       const initQty = Math.max(0, Number(draft.qty) || 0);
       const newMed = {
         id: 'm_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-        rx: Boolean(draft.rx),
+        rx: isRx,
+        medType: cleanType,
         name: bName,
         brandName: bName,
         genericName: (draft.genericName || '').trim() || 'Generic Formulation',
@@ -666,6 +689,8 @@ function submitDynamicAddStock() {
     const med = (adminStock.medicines || []).find(m => m.id === id);
     if (!med) return;
     med.category = draft.category || med.category;
+    med.medType = cleanType;
+    med.rx = isRx;
     med.qty = Math.max(0, Number(draft.qty) || 0);
     med.batchNo = (draft.batchNo || '').trim() || med.batchNo;
     med.mfgDate = draft.mfgDate || med.mfgDate;
@@ -776,6 +801,8 @@ function commitDailyConsumptionSold() {
       grandTotal += lineTotal;
       billItems.push({
         name: med.brandName || med.name,
+        medType: getMedicineTypeLabel(med),
+        rx: Boolean(med.rx),
         qty: deduct,
         mrp: unitMrp,
         total: lineTotal
@@ -824,9 +851,10 @@ function renderConsumptionCatalog() {
     const isOut = stockQty <= 0;
     const meta = getMedicineCategoryMeta(m);
     const brand = m.brandName || m.name;
+    const typeBadge = getMedicineTypeBadgeHtml(m);
 
     return `
-      <article onclick="${isOut ? '' : `incrementConsumption('${m.id}')`}" class="bg-surface border ${count > 0 ? 'border-primary ring-2 ring-primary' : meta.border} rounded-2xl shadow-sm overflow-hidden flex flex-col justify-between ${isOut ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:shadow-md'} transition-all h-full">
+      <article onclick="${isOut ? '' : `incrementConsumption('${m.id}')`}" class="border ${count > 0 ? 'border-primary ring-2 ring-primary' : meta.border} rounded-2xl shadow-sm overflow-hidden flex flex-col justify-between ${isOut ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:shadow-md'} transition-all h-full" style="background:${meta.bodyBg};">
         <!-- Distinct Category Artwork Image Banner -->
         <div class="relative h-32 overflow-hidden border-b border-outline-subtle" style="background:${meta.cardAccent};">
           <img src="${meta.image}" alt="${meta.label}" class="w-full h-full object-cover" />
@@ -834,7 +862,7 @@ function renderConsumptionCatalog() {
             <span class="font-label text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow-sm ${count > 0 ? 'bg-primary text-on-primary' : 'bg-white/95 text-on-surface'} tabular-nums">
               ${count > 0 ? `×${count} in bill` : (isOut ? 'Unavailable' : 'Tap to add')}
             </span>
-            <span class="font-label text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/95 text-on-surface shadow-sm tabular-nums">
+            <span class="font-label text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow-sm tabular-nums ${stockQty <= 5 ? 'bg-orange-100 text-orange-800 border border-orange-300' : 'bg-white/95 text-on-surface'}">
               ${stockQty} left
             </span>
           </div>
@@ -843,18 +871,20 @@ function renderConsumptionCatalog() {
           </span>
         </div>
 
-        <!-- Clean Medicine Info Body -->
+        <!-- Subtle Category-Tinted Medicine Info Body (Brand Name + Type) -->
         <div class="p-3.5 flex flex-col gap-1.5 flex-1">
-          <h4 class="font-headline text-base font-bold text-on-surface leading-snug">${brand}</h4>
+          <h4 class="font-headline text-base font-bold text-on-surface leading-snug flex flex-wrap items-center gap-1.5">
+            <span>${brand}</span>
+            ${typeBadge}
+          </h4>
           <p class="font-body text-xs text-on-surface-muted truncate">${m.genericName || ''}</p>
           <div class="flex flex-wrap items-center gap-1.5 mt-auto pt-1">
-            <span class="font-label text-[11px] px-1.5 py-0.5 rounded ${m.rx ? 'bg-secondary-container text-on-secondary-container' : 'bg-surface-subtle text-on-surface-muted'}">${m.rx ? 'Rx' : 'OTC'}</span>
             <span class="font-body text-xs font-semibold text-on-surface tabular-nums">${m.packSize || ''} • ₹${Number(m.mrp || 0).toFixed(0)}</span>
           </div>
         </div>
 
-        <div class="px-3.5 py-2 flex items-center justify-between gap-1 bg-surface-subtle border-t border-outline-subtle">
-          <span class="font-body text-xs text-on-surface-muted tabular-nums">${m.status}</span>
+        <div class="px-3.5 py-2 flex items-center justify-between gap-1 border-t border-outline-subtle/70" style="background:${meta.footerBg};">
+          <span class="font-body text-xs font-semibold tabular-nums ${stockQty <= 5 ? 'text-orange-700' : 'text-on-surface-muted'}">${m.status}</span>
           ${count > 0 ? `
             <div class="inline-flex items-center gap-1" onclick="event.stopPropagation()">
               <button type="button" onclick="decrementConsumption('${m.id}')" class="px-2.5 py-1 rounded-full bg-white border border-outline text-on-surface hover:bg-error-container hover:text-error font-label text-xs font-bold">-1</button>
@@ -882,13 +912,17 @@ function renderConsumptionTally() {
     const unitMrp = Number(med.mrp || 0);
     const lineTotal = unitMrp * qty;
     const maxQty = Number(med.qty) || 0;
+    const typeBadge = getMedicineTypeBadgeHtml(med);
     totalUnits += qty;
     grandTotal += lineTotal;
 
     rows.push(`
       <div class="bg-surface/90 border border-outline-subtle rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div class="min-w-0 flex-1">
-          <div class="font-headline text-sm font-bold text-on-surface truncate">${med.brandName || med.name}</div>
+          <div class="font-headline text-sm font-bold text-on-surface flex flex-wrap items-center gap-1.5">
+            <span class="truncate">${med.brandName || med.name}</span>
+            ${typeBadge}
+          </div>
           <div class="text-xs text-on-surface-muted tabular-nums">${med.packSize || ''} • ₹${unitMrp.toFixed(2)} / unit (${maxQty} available)</div>
         </div>
 
@@ -963,7 +997,10 @@ function renderSalesLog() {
             <div class="ml-1 pl-3 border-l-2 ${isGroup ? 'border-brand-teal/50' : 'border-outline-subtle'} divide-y divide-outline-subtle/60 bg-surface/85 rounded-lg border border-outline-subtle/70">
               ${bill.items.map(it => `
                 <div class="px-3 py-1.5 grid grid-cols-12 items-center text-xs sm:text-sm gap-2">
-                  <div class="col-span-6 font-semibold text-on-surface truncate">${it.name}</div>
+                  <div class="col-span-6 font-semibold text-on-surface flex flex-wrap items-center gap-1.5 min-w-0">
+                    <span class="truncate">${it.name}</span>
+                    ${it.medType || it.rx !== undefined ? getMedicineTypeBadgeHtml(it) : ''}
+                  </div>
                   <div class="col-span-2 text-right text-on-surface-muted tabular-nums">×${it.qty}</div>
                   <div class="col-span-2 text-right text-on-surface-muted tabular-nums">₹${Number(it.mrp || 0).toFixed(2)}</div>
                   <div class="col-span-2 text-right font-semibold text-on-surface tabular-nums">₹${Number(it.total || 0).toFixed(2)}</div>
@@ -1053,15 +1090,16 @@ function renderAdminStockTable() {
     const expAlert = isNearExpiry(m.expiryDate);
     const statusBadge =
       m.status === 'In Stock' ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-success-container text-on-success-container border border-caduceus-green">In Stock</span>'
-      : m.status === 'Low Stock' ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-warning-container text-on-warning-container border border-brand-amber">Low Stock</span>'
-      : '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-error-container text-on-error-container border border-error">Out of Stock</span>';
+      : m.status === 'Low Stock' ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-orange-100 text-orange-800 border border-orange-300">Low Stock</span>'
+      : '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-orange-200 text-orange-900 border border-orange-400">Out of Stock</span>';
     const iconHtml = typeof getMedicineIconHtml === 'function' ? getMedicineIconHtml(m) : '';
+    const typeBadge = typeof getMedicineTypeBadgeHtml === 'function' ? getMedicineTypeBadgeHtml(m) : '';
 
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td class="px-3 py-2.5"><div class="flex items-center gap-2">${iconHtml}<div><strong>${m.brandName || m.name}</strong><br><small class="text-on-surface-muted">${m.genericName || ''} • ${m.packSize || ''}</small></div></div></td>
+      <td class="px-3 py-2.5"><div class="flex items-center gap-2">${iconHtml}<div><div class="flex flex-wrap items-center gap-1.5"><strong>${m.brandName || m.name}</strong>${typeBadge}</div><small class="text-on-surface-muted">${m.genericName || ''} • ${m.packSize || ''}</small></div></div></td>
       <td class="px-3 py-2.5 tabular-nums">${m.batchNo || '—'}</td>
-      <td class="px-3 py-2.5 tabular-nums"><small class="text-on-surface-muted">Mfg: ${m.mfgDate || '—'}</small><br><span class="font-semibold ${expAlert ? 'text-error' : ''}">Exp: ${m.expiryDate || '—'} ${expAlert ? '⚠️' : ''}</span></td>
+      <td class="px-3 py-2.5 tabular-nums"><small class="text-on-surface-muted">Mfg: ${m.mfgDate || '—'}</small><br><span class="font-semibold ${expAlert ? 'text-red-600' : ''}">Exp: ${m.expiryDate || '—'} ${expAlert ? '⚠️' : ''}</span></td>
       <td class="px-3 py-2.5 tabular-nums"><div class="inline-flex items-center gap-1.5"><button type="button" class="w-6 h-6 rounded border border-outline bg-surface-subtle font-bold" onclick="adjustQty(${idx}, -1)">-</button><strong>${m.qty ?? 0}</strong><button type="button" class="w-6 h-6 rounded border border-outline bg-surface-subtle font-bold" onclick="adjustQty(${idx}, 1)">+</button></div></td>
       <td class="px-3 py-2.5 tabular-nums">₹${Number(m.mrp || 0).toFixed(2)}</td>
       <td class="px-3 py-2.5">${statusBadge}</td>
@@ -1343,7 +1381,7 @@ document.getElementById('adminDetailsForm').addEventListener('submit', (e) => {
   const apiUrlVal = (document.getElementById('editApiBaseUrl').value || '').trim().replace(/\/+$/, '');
   localStorage.setItem(STORAGE_KEYS.apiBase, apiUrlVal);
   adminConfig.apiBaseUrl = apiUrlVal;
-  adminConfig.hospitalPharmacyMode = document.getElementById('hospitalModeToggle').checked;
+  adminConfig.hospitalPharmacyMode = false;
   adminConfig.store.tradeName = document.getElementById('editTradeName').value.trim();
   adminConfig.store.legalFirmName = document.getElementById('editLegalName').value.trim();
   adminConfig.licences.form20 = document.getElementById('editForm20').value.trim();
@@ -1367,9 +1405,56 @@ document.getElementById('adminDetailsForm').addEventListener('submit', (e) => {
   showToast('Store settings saved & synced!');
 });
 
-function downloadJson(type) {
-  const data = type === 'config' ? adminConfig : adminStock;
-  triggerDownload(JSON.stringify(data, null, 2), `${type}.json`, 'application/json');
+function formatMargExpDate(rawExp) {
+  if (!rawExp) return '';
+  const m = String(rawExp).trim().match(/^(\d{4})-(\d{2})$/);
+  if (m) return `${m[2]}/${m[1].slice(2)}`;
+  return String(rawExp).trim();
+}
+
+function exportMargExcel() {
+  const meds = (adminStock && adminStock.medicines) || [];
+  const storeName = (adminConfig && adminConfig.store && adminConfig.store.tradeName) || 'SHREE GANESH MEDICAL STORE';
+  const dateLabel = new Date().toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' });
+
+  const sheetRows = [
+    [`${storeName.toUpperCase()} - MARG ERP 9+ STOCK STATEMENT`],
+    [`Stock Valuation Report As On ${dateLabel}`],
+    [],
+    ['Item Name', 'Company', 'Salt', 'Pack', 'Batch No', 'Exp Date', 'Cl. Qty', 'PTR', 'MRP']
+  ];
+
+  meds.forEach(m => {
+    sheetRows.push([
+      m.brandName || m.name || '',
+      m.manufacturer || '',
+      m.genericName || '',
+      m.packSize || '',
+      m.batchNo || '',
+      formatMargExpDate(m.expiryDate),
+      Number(m.qty || 0),
+      Number(m.ptr || 0),
+      Number(m.mrp || 0)
+    ]);
+  });
+
+  if (typeof XLSX !== 'undefined') {
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet(sheetRows);
+    ws['!cols'] = [
+      { wch: 24 }, { wch: 26 }, { wch: 32 }, { wch: 16 },
+      { wch: 12 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }
+    ];
+    XLSX.utils.book_append_sheet(wb, ws, 'Marg Stock');
+    XLSX.writeFile(wb, `marg-erp-stock-${new Date().toISOString().slice(0, 10)}.xlsx`);
+    showToast('Marg-format Excel (.xlsx) exported!');
+    return;
+  }
+
+  // Fallback CSV if SheetJS CDN failed to load offline
+  const csv = sheetRows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+  triggerDownload(csv, `marg-erp-stock-${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv');
+  showToast('Marg stock CSV exported!');
 }
 
 function triggerDownload(content, filename, mime) {

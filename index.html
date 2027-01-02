@@ -386,116 +386,95 @@
             <div class="flex flex-col gap-gutter-xs sm:col-span-2">
               <dt class="font-label text-label-md text-on-surface-muted">Licensed Premises Address</dt>
               <dd id="lic-address" class="font-body text-body-md text-on-surface mb-gutter-sm">—</dd>
-              <a id="lic-maps-btn" href="#" target="_blank" rel="noopener noreferrer" class="self-start inline-flex items-center gap-gutter-xs px-4 py-2 bg-surface text-primary border border-primary rounded-full hover:bg-primary-container text-label-md font-label">
-                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">map</span>
-                <span>Open in Google Maps</span>
-              </a>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <a id="lic-maps-btn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs px-4 py-2 bg-surface text-primary border border-primary rounded-full hover:bg-primary-container text-label-md font-label">
+                  <span class="material-symbols-outlined text-body-lg" aria-hidden="true">map</span>
+                  <span>Open in Google Maps</span>
+                </a>
+                <button type="button" onclick="openLicenceModal()" class="inline-flex items-center gap-gutter-xs px-4 py-2 bg-primary text-on-primary rounded-full hover:bg-brand-teal text-label-md font-label shadow-sm">
+                  <span class="material-symbols-outlined text-body-lg" aria-hidden="true">visibility</span>
+                  <span>Click to view full public licence registration</span>
+                </button>
+              </div>
             </div>
           </dl>
         </article>
 
-        <article class="lg:col-span-5 liquid-glass-card rounded-2xl p-gutter-lg md:p-gutter-xl flex flex-col justify-between gap-gutter-lg">
-          <header class="flex items-center justify-between gap-gutter-sm">
+        <!-- Uploaded Drug Licence & Compliance Documents Cascade (Auto-Rotates Every 30s) -->
+        <article class="lg:col-span-5 liquid-glass-card rounded-2xl p-gutter-lg md:p-gutter-xl flex flex-col justify-between gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm border-b border-outline-subtle pb-3">
             <div>
-              <h3 class="font-headline text-title-lg text-on-surface">Digital Verification Viewer</h3>
-              <p class="font-body text-body-sm text-on-surface-muted">Certified Public Disclosure Extract</p>
+              <h3 class="font-headline text-title-lg text-on-surface">Drug Licence &amp; Compliance Documents</h3>
+              <p class="font-body text-body-sm text-on-surface-muted">Click any document to open large viewer • Rotates every 30s</p>
             </div>
-            <span class="material-symbols-outlined text-brand-teal text-headline-md" aria-hidden="true">workspace_premium</span>
+            <span class="font-label text-label-sm px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container shrink-0" id="lic-cascade-counter">0 / 0</span>
           </header>
 
-          <div class="relative bg-surface-subtle border-2 border-dashed border-brand-teal rounded-2xl p-gutter-lg flex flex-col items-center text-center gap-gutter-md">
-            <div class="w-16 h-16 rounded-full bg-success-container border-2 border-caduceus-green flex items-center justify-center">
-              <span class="material-symbols-outlined text-success text-headline-lg" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">verified</span>
-            </div>
-            <div class="flex flex-col gap-gutter-xs">
-              <span class="font-label text-label-sm text-primary uppercase tracking-wider">Government of Uttar Pradesh • FSDA</span>
-              <h4 class="font-headline text-title-md text-on-surface">FORM 20 &amp; FORM 21 RETAIL LICENCE</h4>
-              <p id="viewer-lic-nos" class="font-body text-body-sm text-on-surface-muted tabular-nums">—</p>
-            </div>
-            <div class="px-gutter-md py-gutter-xs rounded-full bg-surface-mint border border-caduceus-green">
-              <span class="font-label text-label-sm text-on-success-container tracking-wide">VERIFIED BY FSDA INSPECTORATE</span>
-            </div>
-          </div>
-
-          <footer class="pt-gutter-sm border-t border-outline-subtle flex flex-col gap-gutter-sm">
-            <button type="button" onclick="openLicenceModal()" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md bg-primary text-on-primary rounded-full shadow-sm hover:bg-brand-teal">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
-              <span class="font-label text-label-lg">Click to view full public licence registration</span>
-            </button>
-          </footer>
+          <div id="lic-documents-cascade" class="flex-1 flex flex-col justify-between gap-gutter-md"></div>
         </article>
       </div>
-
-      <!-- Uploaded Licence Documents Section -->
-      <article class="liquid-glass-card rounded-2xl p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-md">
-        <div class="flex items-center justify-between border-b border-outline-subtle pb-3">
-          <div class="flex items-center gap-2">
-            <span class="material-symbols-outlined text-primary text-2xl">folder_open</span>
-            <h3 class="font-headline text-title-lg text-on-surface">Uploaded Drug Licence &amp; Compliance Documents</h3>
-          </div>
-          <span class="font-label text-label-sm px-3 py-1 rounded-full bg-primary-container text-on-primary-container">Publicly Verified</span>
-        </div>
-        <div id="lic-documents-list" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md"></div>
-      </article>
     </section>
 
-    <!-- PAGE 3: APPOINTED REGISTERED PHARMACIST (R.Ph.) CARD -->
+    <!-- PAGE 3: APPOINTED REGISTERED PHARMACIST (R.Ph.) CARD + SIDE DOCUMENT CASCADE -->
     <section id="panel-pharmacist" role="tabpanel" aria-labelledby="nav-tab-pharmacist" hidden class="pop-in flex flex-col gap-gutter-xl">
       <div>
         <h2 class="font-headline text-headline-lg text-on-surface">Appointed Registered Pharmacist (R.Ph.) Details</h2>
         <p class="font-body text-body-md text-on-surface-muted">Statutory supervision and dispensing authority verified under the Pharmacy Act, 1948 &amp; UP Pharmacy Rules.</p>
       </div>
 
-      <article class="liquid-glass-card rounded-2xl p-gutter-lg md:p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
-        <div class="lg:col-span-4 flex flex-col items-center gap-gutter-md">
-          <div class="relative w-full max-w-xs aspect-[3/4] rounded-2xl overflow-hidden border-2 border-brand-teal shadow-md bg-surface-mint">
-            <img id="pharm-photo" src="images/pharmacist.jpg" alt="Registered Pharmacist in clinical coat" class="w-full h-full object-cover" />
-            <div class="absolute bottom-gutter-md left-gutter-md right-gutter-md liquid-glass rounded-xl px-gutter-md py-gutter-sm flex items-center justify-center gap-gutter-xs">
-              <span class="material-symbols-outlined text-success text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">verified</span>
-              <span class="font-label text-label-md text-on-success-container">Registered Pharmacist (R.Ph.)</span>
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-xl items-stretch">
+        <article class="xl:col-span-8 liquid-glass-card rounded-2xl p-gutter-lg md:p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-5 flex flex-col items-center gap-gutter-md">
+            <div class="relative w-full max-w-xs aspect-[3/4] rounded-2xl overflow-hidden border-2 border-brand-teal shadow-md bg-surface-mint">
+              <img id="pharm-photo" src="images/pharmacist.jpg" alt="Registered Pharmacist in clinical coat" class="w-full h-full object-cover" />
+              <div class="absolute bottom-gutter-md left-gutter-md right-gutter-md liquid-glass rounded-xl px-gutter-md py-gutter-sm flex items-center justify-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-success text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">verified</span>
+                <span class="font-label text-label-md text-on-success-container">Registered Pharmacist (R.Ph.)</span>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="lg:col-span-8 flex flex-col gap-gutter-lg">
-          <div class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-subtle pb-gutter-md">
+          <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-subtle pb-gutter-md">
+              <div>
+                <h3 id="pharm-name" class="font-headline text-headline-md text-on-surface">—</h3>
+                <p id="pharm-role" class="font-body text-body-md text-on-surface-muted">—</p>
+              </div>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-success-container text-on-success-container border border-caduceus-green">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">check_circle</span>
+                <span class="font-label text-label-md">Verified Registered Pharmacist (UPPC)</span>
+              </span>
+            </div>
+
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <div class="bg-surface-subtle p-gutter-md rounded-xl border border-outline-subtle flex flex-col gap-gutter-xs"><dt class="font-label text-label-md text-on-surface-muted">Council Registration No.</dt><dd id="pharm-reg" class="font-body text-title-md text-primary tabular-nums">—</dd></div>
+              <div class="bg-surface-subtle p-gutter-md rounded-xl border border-outline-subtle flex flex-col gap-gutter-xs"><dt class="font-label text-label-md text-on-surface-muted">Qualification</dt><dd id="pharm-qual" class="font-body text-title-md text-on-surface">—</dd></div>
+              <div class="bg-surface-subtle p-gutter-md rounded-xl border border-outline-subtle flex flex-col gap-gutter-xs"><dt class="font-label text-label-md text-on-surface-muted">Registration Validity</dt><dd id="pharm-valid" class="font-body text-title-md text-success tabular-nums">—</dd></div>
+              <div class="bg-surface-subtle p-gutter-md rounded-xl border border-outline-subtle flex flex-col gap-gutter-xs"><dt class="font-label text-label-md text-on-surface-muted">On-Duty Hours</dt><dd id="pharm-hours" class="font-body text-title-md text-on-surface tabular-nums">—</dd></div>
+            </dl>
+
+            <div class="bg-primary-container border border-brand-teal rounded-xl p-gutter-md flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-primary text-title-lg shrink-0" aria-hidden="true">info</span>
+              <p class="font-body text-body-md text-on-primary-container">
+                In compliance with UP Pharmacy Rule &amp; FSDA Circular, the pharmacist remains physically present on premises during operational hours.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Uploaded Pharmacist Certificates Cascade Beside Profile (Auto-Rotates Every 30s) -->
+        <article class="xl:col-span-4 liquid-glass-card rounded-2xl p-gutter-lg md:p-gutter-xl flex flex-col justify-between gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm border-b border-outline-subtle pb-3">
             <div>
-              <h3 id="pharm-name" class="font-headline text-headline-md text-on-surface">—</h3>
-              <p id="pharm-role" class="font-body text-body-md text-on-surface-muted">—</p>
+              <h3 class="font-headline text-title-lg text-on-surface">Registration &amp; Certificates</h3>
+              <p class="font-body text-body-sm text-on-surface-muted">Click to enlarge • Rotates every 30s</p>
             </div>
-            <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-success-container text-on-success-container border border-caduceus-green">
-              <span class="material-symbols-outlined text-body-md" aria-hidden="true">check_circle</span>
-              <span class="font-label text-label-md">Verified Registered Pharmacist (UPPC)</span>
-            </span>
-          </div>
+            <span class="font-label text-label-sm px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container shrink-0" id="pharm-cascade-counter">0 / 0</span>
+          </header>
 
-          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
-            <div class="bg-surface-subtle p-gutter-md rounded-xl border border-outline-subtle flex flex-col gap-gutter-xs"><dt class="font-label text-label-md text-on-surface-muted">Council Registration No.</dt><dd id="pharm-reg" class="font-body text-title-md text-primary tabular-nums">—</dd></div>
-            <div class="bg-surface-subtle p-gutter-md rounded-xl border border-outline-subtle flex flex-col gap-gutter-xs"><dt class="font-label text-label-md text-on-surface-muted">Qualification</dt><dd id="pharm-qual" class="font-body text-title-md text-on-surface">—</dd></div>
-            <div class="bg-surface-subtle p-gutter-md rounded-xl border border-outline-subtle flex flex-col gap-gutter-xs"><dt class="font-label text-label-md text-on-surface-muted">Registration Validity</dt><dd id="pharm-valid" class="font-body text-title-md text-success tabular-nums">—</dd></div>
-            <div class="bg-surface-subtle p-gutter-md rounded-xl border border-outline-subtle flex flex-col gap-gutter-xs"><dt class="font-label text-label-md text-on-surface-muted">On-Duty Hours</dt><dd id="pharm-hours" class="font-body text-title-md text-on-surface tabular-nums">—</dd></div>
-          </dl>
-
-          <div class="bg-primary-container border border-brand-teal rounded-xl p-gutter-md flex items-start gap-gutter-sm">
-            <span class="material-symbols-outlined text-primary text-title-lg shrink-0" aria-hidden="true">info</span>
-            <p class="font-body text-body-md text-on-primary-container">
-              In compliance with UP Pharmacy Rule &amp; FSDA Circular, the pharmacist remains physically present on premises during operational hours.
-            </p>
-          </div>
-        </div>
-      </article>
-
-      <!-- Uploaded Pharmacist Certificates Section -->
-      <article class="liquid-glass-card rounded-2xl p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-md">
-        <div class="flex items-center justify-between border-b border-outline-subtle pb-3">
-          <div class="flex items-center gap-2">
-            <span class="material-symbols-outlined text-primary text-2xl">workspace_premium</span>
-            <h3 class="font-headline text-title-lg text-on-surface">Pharmacist Registration &amp; Qualification Documents</h3>
-          </div>
-          <span class="font-label text-label-sm px-3 py-1 rounded-full bg-primary-container text-on-primary-container">UPPC Verified</span>
-        </div>
-        <div id="pharm-documents-list" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md"></div>
-      </article>
+          <div id="pharm-documents-cascade" class="flex-1 flex flex-col justify-between gap-gutter-md"></div>
+        </article>
+      </div>
     </section>
 
     <!-- PAGE 4: VIEW STOCK (READ-ONLY PUBLIC DIRECTORY + CALL INQUIRY BUTTON) -->
@@ -724,6 +703,9 @@
         </button>
       </header>
       <div id="doc-modal-body" class="flex-1 overflow-auto bg-surface-subtle rounded-xl border border-outline-subtle p-3 flex items-center justify-center min-h-[300px]"></div>
+      <footer class="flex justify-end border-t border-outline-subtle pt-3">
+        <button type="button" onclick="closeDocModal()" class="px-6 py-2 bg-primary text-on-primary rounded-full hover:bg-brand-teal font-label text-label-lg">Close Preview</button>
+      </footer>
     </div>
   </div>
 

@@ -198,6 +198,49 @@ async def apply_marg_report(file: UploadFile = File(...)) -> dict[str, Any]:
     return {"ok": True, "summary": analysis["summary"], "stock": updated_stock}
 
 
+@app.get("/api/marg/export-xlsx")
+def export_marg_xlsx() -> Response:
+    import io
+    from openpyxl import Workbook
+
+    cfg = _read_json("config.json", {})
+    stock = _read_json("stock.json", {"medicines": []})
+    store_name = (cfg.get("store") or {}).get("tradeName", "SHREE GANESH MEDICAL STORE").upper()
+    today_label = datetime.now(IST).strftime("%d-%m-%Y")
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Marg Stock"
+    ws.append([f"{store_name} - MARG ERP 9+ STOCK STATEMENT"])
+    ws.append([f"Stock Valuation Report As On {today_label}"])
+    ws.append([])
+    ws.append(["Item Name", "Company", "Salt", "Pack", "Batch No", "Exp Date", "Cl. Qty", "PTR", "MRP"])
+
+    for m in stock.get("medicines", []):
+        raw_exp = str(m.get("expiryDate") or "")
+        exp_fmt = f"{raw_exp[5:7]}/{raw_exp[2:4]}" if len(raw_exp) == 7 and raw_exp[4] == "-" else raw_exp
+        ws.append([
+            m.get("brandName") or m.get("name") or "",
+            m.get("manufacturer") or "",
+            m.get("genericName") or "",
+            m.get("packSize") or "",
+            m.get("batchNo") or "",
+            exp_fmt,
+            int(m.get("qty") or 0),
+            float(m.get("ptr") or 0),
+            float(m.get("mrp") or 0),
+        ])
+
+    buf = io.BytesIO()
+    wb.save(buf)
+    buf.seek(0)
+    return Response(
+        content=buf.getvalue(),
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="marg-erp-stock-{today_label}.xlsx"'},
+    )
+
+
 @app.get("/api/marg/sample-csv")
 def download_sample_marg_csv() -> Response:
     sample = "\n".join([

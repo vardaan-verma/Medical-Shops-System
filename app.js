@@ -96,7 +96,6 @@ function populatePortal() {
   document.getElementById('lic-authority').textContent = l.licensingAuthority;
   document.getElementById('lic-address').textContent = s.premisesAddress;
   document.getElementById('lic-maps-btn').href = s.googleMapsUrl || '#';
-  document.getElementById('viewer-lic-nos').textContent = `${l.form20} & ${l.form21}`;
 
   document.getElementById('modal-firm').textContent = s.legalFirmName;
   document.getElementById('modal-prop').textContent = s.proprietorName;
@@ -147,36 +146,132 @@ function renderPublicCategoryChips() {
   wrap.innerHTML = chips.join('');
 }
 
-function renderPublicDocuments() {
-  const licContainer = document.getElementById('lic-documents-list');
-  const pharmContainer = document.getElementById('pharm-documents-list');
+const cascadeState = {
+  licences: { index: 0, timer: null, docs: [] },
+  pharmacist: { index: 0, timer: null, docs: [] }
+};
 
-  const licDocs = appDocs.filter(d => d.section === 'licences');
-  const pharmDocs = appDocs.filter(d => d.section === 'pharmacist');
+function renderDocumentCascade(sectionKey) {
+  const isLic = sectionKey === 'licences';
+  const container = document.getElementById(isLic ? 'lic-documents-cascade' : 'pharm-documents-cascade');
+  const counterEl = document.getElementById(isLic ? 'lic-cascade-counter' : 'pharm-cascade-counter');
+  if (!container) return;
 
-  const renderList = (docs, emptyText) => {
-    if (docs.length === 0) {
-      return `<div class="col-span-full bg-surface-subtle border border-outline-subtle rounded-xl p-gutter-md text-center text-body-sm text-on-surface-muted">${emptyText}</div>`;
-    }
-    return docs.map((d) => {
-      const globalIdx = appDocs.indexOf(d);
-      return `
-        <div class="bg-surface border border-outline-subtle rounded-xl p-gutter-md flex items-center justify-between gap-3 shadow-sm">
-          <div class="min-w-0">
-            <span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container text-[11px] font-semibold">${d.docType}</span>
-            <div class="font-headline text-title-md text-on-surface truncate mt-1">${d.title}</div>
-            <div class="font-body text-body-sm text-on-surface-muted tabular-nums">Valid till: ${d.validity || 'Active'}</div>
+  const docs = appDocs.filter(d => d.section === sectionKey);
+  const st = cascadeState[sectionKey];
+  st.docs = docs;
+
+  if (st.timer) {
+    clearInterval(st.timer);
+    st.timer = null;
+  }
+
+  if (docs.length === 0) {
+    if (counterEl) counterEl.textContent = '0 / 0';
+    container.innerHTML = `
+      <div class="flex-1 bg-surface-subtle border-2 border-dashed border-outline rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-2 min-h-[260px]">
+        <span class="material-symbols-outlined text-4xl text-on-surface-muted">folder_off</span>
+        <p class="font-headline text-sm font-bold text-on-surface">No Documents Uploaded Yet</p>
+        <p class="font-body text-xs text-on-surface-muted">Upload verified documents from the Admin Portal to display them in this rotating viewer.</p>
+      </div>`;
+    return;
+  }
+
+  if (st.index >= docs.length) st.index = 0;
+  if (st.index < 0) st.index = docs.length - 1;
+
+  const doc = docs[st.index];
+  const globalIdx = appDocs.indexOf(doc);
+  if (counterEl) counterEl.textContent = `${st.index + 1} / ${docs.length}`;
+
+  let previewHtml = '';
+  if (doc.fileData && doc.fileData.startsWith('data:application/pdf')) {
+    previewHtml = `
+      <div class="w-full h-52 bg-surface-mint flex flex-col items-center justify-center gap-2 text-primary p-4">
+        <span class="material-symbols-outlined text-5xl">picture_as_pdf</span>
+        <span class="font-headline text-xs font-bold uppercase tracking-wider">PDF Compliance Document</span>
+        <span class="font-body text-[11px] text-on-surface-muted truncate max-w-full">${doc.fileName || doc.title}</span>
+      </div>`;
+  } else if (doc.fileData) {
+    previewHtml = `<img src="${doc.fileData}" alt="${doc.title}" class="w-full h-52 object-cover bg-white" />`;
+  } else {
+    previewHtml = `
+      <div class="w-full h-52 bg-surface-subtle flex items-center justify-center text-on-surface-muted text-xs">
+        Preview available on click
+      </div>`;
+  }
+
+  const stackBehind = docs.length > 1
+    ? `<div aria-hidden="true" class="absolute inset-x-4 top-0 h-6 rounded-t-2xl bg-primary-container border border-brand-teal/40"></div>
+       <div aria-hidden="true" class="absolute inset-x-2 top-1.5 h-6 rounded-t-2xl bg-surface-mint border border-caduceus-green/50"></div>`
+    : '';
+
+  container.innerHTML = `
+    <div class="relative ${docs.length > 1 ? 'pt-3.5' : ''}">
+      ${stackBehind}
+      <div onclick="openDocModal(${globalIdx})" role="button" tabindex="0" class="relative z-10 bg-surface border-2 border-brand-teal rounded-2xl overflow-hidden shadow-md cursor-pointer hover:shadow-xl transition-all group pop-in">
+        <div class="relative border-b border-outline-subtle">
+          ${previewHtml}
+          <span class="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary/75 text-white text-[11px] font-semibold backdrop-blur-sm group-hover:bg-primary transition-colors">
+            <span class="material-symbols-outlined text-sm">zoom_in</span>
+            <span>Open Viewer</span>
+          </span>
+        </div>
+        <div class="p-4 flex flex-col gap-1.5 bg-surface">
+          <div class="font-headline text-base font-bold text-on-surface truncate">${doc.title}</div>
+          <div class="font-body text-xs text-on-surface-muted tabular-nums">Valid till: ${doc.validity || 'Active'}</div>
+          <div class="pt-1 flex flex-wrap items-center gap-1.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container border border-brand-teal/30 text-[11px] font-semibold">${doc.docType}</span>
           </div>
-          <button type="button" onclick="openDocModal(${globalIdx})" class="shrink-0 inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-primary text-on-primary text-xs font-semibold hover:bg-brand-teal">
-            <span class="material-symbols-outlined text-base">visibility</span>
-            <span>View</span>
-          </button>
-        </div>`;
-    }).join('');
-  };
+        </div>
+      </div>
+    </div>
 
-  if (licContainer) licContainer.innerHTML = renderList(licDocs, 'No uploaded licence documents yet. Upload via Admin Portal → Documents & Certificates.');
-  if (pharmContainer) pharmContainer.innerHTML = renderList(pharmDocs, 'No uploaded pharmacist documents yet. Upload via Admin Portal → Documents & Certificates.');
+    <div class="flex flex-col gap-2.5 pt-1">
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" onclick="stepCascade('${sectionKey}', -1)" ${docs.length <= 1 ? 'disabled' : ''} class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full border border-outline bg-surface text-xs font-semibold text-on-surface hover:bg-primary-container hover:text-primary disabled:opacity-40 transition-colors">
+          <span class="material-symbols-outlined text-base">chevron_left</span>
+          <span>Previous</span>
+        </button>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto px-1">
+          ${docs.map((d, i) => `
+            <button type="button" onclick="goCascade('${sectionKey}', ${i})" title="${d.docType}: ${d.title}" class="h-2 rounded-full transition-all ${i === st.index ? 'w-6 bg-primary' : 'w-2 bg-outline hover:bg-brand-teal'}"></button>
+          `).join('')}
+        </div>
+
+        <button type="button" onclick="stepCascade('${sectionKey}', 1)" ${docs.length <= 1 ? 'disabled' : ''} class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full border border-outline bg-surface text-xs font-semibold text-on-surface hover:bg-primary-container hover:text-primary disabled:opacity-40 transition-colors">
+          <span>Next</span>
+          <span class="material-symbols-outlined text-base">chevron_right</span>
+        </button>
+      </div>
+    </div>`;
+
+  if (docs.length > 1) {
+    st.timer = setInterval(() => {
+      st.index = (st.index + 1) % st.docs.length;
+      renderDocumentCascade(sectionKey);
+    }, 30000);
+  }
+}
+
+function stepCascade(sectionKey, delta) {
+  const st = cascadeState[sectionKey];
+  if (!st || st.docs.length <= 1) return;
+  st.index = (st.index + delta + st.docs.length) % st.docs.length;
+  renderDocumentCascade(sectionKey);
+}
+
+function goCascade(sectionKey, idx) {
+  const st = cascadeState[sectionKey];
+  if (!st || !st.docs.length) return;
+  st.index = Math.max(0, Math.min(idx, st.docs.length - 1));
+  renderDocumentCascade(sectionKey);
+}
+
+function renderPublicDocuments() {
+  renderDocumentCascade('licences');
+  renderDocumentCascade('pharmacist');
 }
 
 function openDocModal(idx) {
@@ -323,11 +418,15 @@ function renderSearchDropdown() {
     const item = document.createElement('button');
     item.type = 'button';
     item.className = 'w-full text-left px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md hover:bg-surface-mint transition-colors';
+    const typeBadge = typeof getMedicineTypeBadgeHtml === 'function' ? getMedicineTypeBadgeHtml(m) : '';
     item.innerHTML = `
-      <div class="flex items-center gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm min-w-0">
         ${iconHtml}
-        <div>
-          <div class="font-body text-title-md text-on-surface">${m.brandName || m.name}</div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="font-body text-title-md text-on-surface">${m.brandName || m.name}</span>
+            ${typeBadge}
+          </div>
           <div class="font-body text-body-sm text-on-surface-muted">${m.genericName || ''} • ${m.packSize || ''}</div>
         </div>
       </div>
@@ -360,32 +459,16 @@ function getStatusBadge(status) {
 function renderMedicines() {
   const meds = appStock.medicines || [];
   const q = (document.getElementById('medicine-search').value || '').toLowerCase().trim();
-  const isHospital = Boolean(appConfig && appConfig.hospitalPharmacyMode);
   const thead = document.getElementById('medicine-table-head');
 
-  if (isHospital) {
-    thead.innerHTML = `
-      <tr>
-        <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md">Type</th>
-        <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md">Brand Name</th>
-        <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md">Generic Salt</th>
-        <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md">Manufacturer</th>
-        <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md">PTR</th>
-        <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md">PTC</th>
-        <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md">MRP</th>
-        <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md text-center">Stock Status</th>
-      </tr>`;
-  } else {
-    thead.innerHTML = `
-      <tr>
-        <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md">Type</th>
-        <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md">Brand Name</th>
-        <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md">Generic Salt / Composition</th>
-        <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md">Category</th>
-        <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md">Pack / MRP</th>
-        <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md text-center">Stock Status</th>
-      </tr>`;
-  }
+  thead.innerHTML = `
+    <tr>
+      <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md">Brand Name &amp; Type</th>
+      <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md">Generic Salt / Composition</th>
+      <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md">Category</th>
+      <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md">Pack / MRP</th>
+      <th class="px-gutter-md py-gutter-sm text-on-surface-muted font-label text-label-md text-center">Stock Status</th>
+    </tr>`;
 
   const filtered = meds.filter(m => {
     const normalizedCat = typeof normalizeCategoryKey === 'function' ? normalizeCategoryKey(m.category, m) : m.category;
@@ -394,39 +477,34 @@ function renderMedicines() {
     const salt = (m.genericName || '').toLowerCase();
     const cat = `${m.category || ''} ${normalizedCat}`.toLowerCase();
     const mfg = (m.manufacturer || '').toLowerCase();
-    const searchOk = !q || brand.includes(q) || salt.includes(q) || cat.includes(q) || mfg.includes(q);
+    const typeLabel = typeof getMedicineTypeLabel === 'function' ? getMedicineTypeLabel(m).toLowerCase() : '';
+    const searchOk = !q || brand.includes(q) || salt.includes(q) || cat.includes(q) || mfg.includes(q) || typeLabel.includes(q);
     return catOk && searchOk;
   });
 
   const tbody = document.getElementById('medicine-table-body');
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="${isHospital ? 8 : 6}" class="px-gutter-md py-gutter-xl text-center text-on-surface-muted font-body text-body-md">No matching medicines found in this category.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="5" class="px-gutter-md py-gutter-xl text-center text-on-surface-muted font-body text-body-md">No matching medicines found in this category.</td></tr>`;
   } else {
     tbody.innerHTML = filtered.map(m => {
       const iconHtml = typeof getMedicineIconHtml === 'function' ? getMedicineIconHtml(m) : '';
       const brand = m.brandName || m.name;
-      const rxBadge = `<span class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-DEFAULT ${m.rx ? 'bg-secondary-container text-on-secondary-container' : 'bg-surface-subtle text-on-surface-muted'}">${m.rx ? 'Rx' : 'OTC'}</span>`;
-
-      if (isHospital) {
-        return `
-          <tr class="hover:bg-surface-mint transition-colors">
-            <td class="px-gutter-md py-gutter-md">${rxBadge}</td>
-            <td class="px-gutter-md py-gutter-md"><div class="flex items-center gap-gutter-sm">${iconHtml}<div><span class="font-body text-title-md text-on-surface">${brand}</span><div class="font-body text-body-sm text-on-surface-muted">${m.packSize || ''}</div></div></div></td>
-            <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-muted">${m.genericName || '—'}</td>
-            <td class="px-gutter-md py-gutter-md font-body text-body-sm text-on-surface-muted">${m.manufacturer || '—'}</td>
-            <td class="px-gutter-md py-gutter-md font-body text-body-sm tabular-nums">₹${Number(m.ptr || 0).toFixed(2)}</td>
-            <td class="px-gutter-md py-gutter-md font-body text-body-sm tabular-nums">₹${Number(m.ptc || 0).toFixed(2)}</td>
-            <td class="px-gutter-md py-gutter-md font-body text-title-md tabular-nums">₹${Number(m.mrp || 0).toFixed(2)}</td>
-            <td class="px-gutter-md py-gutter-md text-center">${getStatusBadge(m.status)}</td>
-          </tr>`;
-      }
+      const typeBadge = typeof getMedicineTypeBadgeHtml === 'function' ? getMedicineTypeBadgeHtml(m) : '';
+      const normalizedLabel = typeof normalizeCategoryKey === 'function' ? normalizeCategoryKey(m.category, m) : m.category;
 
       return `
         <tr class="hover:bg-surface-mint transition-colors">
-          <td class="px-gutter-md py-gutter-md">${rxBadge}</td>
-          <td class="px-gutter-md py-gutter-md"><div class="flex items-center gap-gutter-sm">${iconHtml}<span class="font-body text-title-md text-on-surface">${brand}</span></div></td>
+          <td class="px-gutter-md py-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              ${iconHtml}
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-body text-title-md text-on-surface font-semibold">${brand}</span>
+                ${typeBadge}
+              </div>
+            </div>
+          </td>
           <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-muted">${m.genericName || '—'}</td>
-          <td class="px-gutter-md py-gutter-md"><span class="inline-flex items-center whitespace-nowrap px-gutter-sm py-gutter-xs rounded-full bg-surface-subtle border border-outline-subtle font-label text-label-sm text-on-surface-muted">${m.category}</span></td>
+          <td class="px-gutter-md py-gutter-md"><span class="inline-flex items-center whitespace-nowrap px-gutter-sm py-gutter-xs rounded-full bg-surface-subtle border border-outline-subtle font-label text-label-sm text-on-surface-muted">${normalizedLabel}</span></td>
           <td class="px-gutter-md py-gutter-md font-body text-body-sm text-on-surface tabular-nums whitespace-nowrap">${m.packSize || ''} • ₹${Number(m.mrp || 0).toFixed(0)}</td>
           <td class="px-gutter-md py-gutter-md text-center">${getStatusBadge(m.status)}</td>
         </tr>`;
