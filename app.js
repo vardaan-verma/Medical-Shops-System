@@ -184,16 +184,21 @@ function renderDocumentCascade(sectionKey) {
   const globalIdx = appDocs.indexOf(doc);
   if (counterEl) counterEl.textContent = `${st.index + 1} / ${docs.length}`;
 
+  const docSrc = doc.fileUrl || doc.fileData || '';
+  const isPdf = (doc.mimeType === 'application/pdf') ||
+    (doc.fileData && doc.fileData.startsWith('data:application/pdf')) ||
+    ((doc.fileName || '').toLowerCase().endsWith('.pdf'));
+
   let previewHtml = '';
-  if (doc.fileData && doc.fileData.startsWith('data:application/pdf')) {
+  if (docSrc && isPdf) {
     previewHtml = `
       <div class="w-full h-52 bg-surface-mint flex flex-col items-center justify-center gap-2 text-primary p-4">
         <span class="material-symbols-outlined text-5xl">picture_as_pdf</span>
         <span class="font-headline text-xs font-bold uppercase tracking-wider">PDF Compliance Document</span>
         <span class="font-body text-[11px] text-on-surface-muted truncate max-w-full">${doc.fileName || doc.title}</span>
       </div>`;
-  } else if (doc.fileData) {
-    previewHtml = `<img src="${doc.fileData}" alt="${doc.title}" class="w-full h-52 object-cover bg-white" />`;
+  } else if (docSrc) {
+    previewHtml = `<img src="${docSrc}" alt="${doc.title}" class="w-full h-52 object-cover bg-white" />`;
   } else {
     previewHtml = `
       <div class="w-full h-52 bg-surface-subtle flex items-center justify-center text-on-surface-muted text-xs">
@@ -282,10 +287,15 @@ function openDocModal(idx) {
   document.getElementById('doc-modal-validity').textContent = `Validity: ${doc.validity || 'Active'} • Uploaded: ${doc.uploadedAt || ''}`;
   const body = document.getElementById('doc-modal-body');
 
-  if (doc.fileData && doc.fileData.startsWith('data:application/pdf')) {
-    body.innerHTML = `<iframe src="${doc.fileData}" class="w-full h-[65vh] rounded-lg border-0"></iframe>`;
-  } else if (doc.fileData) {
-    body.innerHTML = `<img src="${doc.fileData}" alt="${doc.title}" class="max-h-[65vh] w-auto rounded-lg object-contain" />`;
+  const docSrc = doc.fileUrl || doc.fileData || '';
+  const isPdf = (doc.mimeType === 'application/pdf') ||
+    (doc.fileData && doc.fileData.startsWith('data:application/pdf')) ||
+    ((doc.fileName || '').toLowerCase().endsWith('.pdf'));
+
+  if (docSrc && isPdf) {
+    body.innerHTML = `<iframe src="${docSrc}" class="w-full h-[65vh] rounded-lg border-0"></iframe>`;
+  } else if (docSrc) {
+    body.innerHTML = `<img src="${docSrc}" alt="${doc.title}" class="max-h-[65vh] w-auto rounded-lg object-contain" />`;
   } else {
     body.innerHTML = `<p class="text-body-md text-on-surface-muted">Preview unavailable.</p>`;
   }

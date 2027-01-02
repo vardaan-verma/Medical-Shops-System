@@ -330,14 +330,29 @@ function saveStockState() {
 
 function saveDocsState() {
   const payload = { savedAt: Date.now(), documents: adminDocs };
-  localStorage.setItem(STORAGE_KEYS.docs, JSON.stringify(payload));
+  try {
+    localStorage.setItem(STORAGE_KEYS.docs, JSON.stringify(payload));
+  } catch (e) {
+    // Ignore localStorage quota overflow for large attachments
+  }
   const apiBase = getApiBase();
   if (apiBase) {
     fetch(`${apiBase}/api/save-documents`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
-    }).catch(() => {});
+    })
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => {
+        if (data && data.documents && Array.isArray(data.documents.documents)) {
+          adminDocs = data.documents.documents;
+          try {
+            localStorage.setItem(STORAGE_KEYS.docs, JSON.stringify(data.documents));
+          } catch (e) {}
+          renderAdminDocsList();
+        }
+      })
+      .catch(() => {});
   }
   renderAdminDocsList();
 }

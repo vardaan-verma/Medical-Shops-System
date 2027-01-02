@@ -13,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
 from marg_parser import analyze_marg_diff, parse_stock_file
+import neon_store
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
@@ -57,6 +58,22 @@ def _write_json(filename: str, data: dict[str, Any]) -> None:
         f.write("\n")
 
 
+def _public_base_url(request: Request) -> str:
+    base = str(request.base_url).rstrip("/")
+    proto = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+    if proto == "https" and base.startswith("http://"):
+        base = "https://" + base[len("http://"):]
+    return base
+
+
+def _read_state(key: str, filename: str, fallback: dict[str, Any]) -> dict[str, Any]:
+    return neon_store.read_state(key, filename, fallback, _read_json)
+
+
+def _write_state(key: str, filename: str, data: dict[str, Any]) -> None:
+    neon_store.write_state(key, filename, data, _write_json)
+
+
 @app.get("/")
 def root() -> dict[str, Any]:
     return {
@@ -70,7 +87,14 @@ def root() -> dict[str, Any]:
 
 @app.get("/api/health")
 def health() -> dict[str, Any]:
-    return {"ok": True, "service": "up-fsda-pharmacy-backend", "timeIST": ist_timestamp()}
+    return {
+        "ok": True,
+        "service": "up-fsda-pharmacy-backend",
+        "postgres": neon_store.has_postgres(),
+        "objectStorage": neon_store.has_object_storage(),
+        "bucket": neon_store.NEON_STORAGE_BUCKET if neon_store.has_object_storage() else None,
+        "timeIST": ist_timestamp(),
+    }
 
 
 @app.post("/api/login")
@@ -84,11 +108,12 @@ async def login(request: Request) -> dict[str, Any]:
 
 
 @app.get("/api/portal")
-def get_portal_bundle() -> dict[str, Any]:
-    config = _read_json("config.json", {})
-    stock = _read_json("stock.json", {"lastUpdatedIST": ist_timestamp(), "medicines": []})
-    docs = _read_json("documents.json", {"savedAt": 0, "documents": []})
-    sales = _read_json("sales.json", {"sales": []})
+def get_portal_bundle(request: Request) -> dict[str, Any]:
+    base_url = _public_base_url(request)
+    config = _read_state("config", "config.json", {})
+    stock = _read_state("stock", "stock.json", {"lastUpdatedIST": ist_timestamp(), "medicines": []})
+    docs = neon_store.read_documents(_read_json, base_url=base_url)
+    sales = _read_state("sales", "sales.json", {"savedAt": 0, "sales": []})
     return {
         "config": config,
         "stock": stock,
@@ -99,7 +124,7 @@ def get_portal_bundle() -> dict[str, Any]:
 
 @app.get("/api/stock")
 def get_stock() -> dict[str, Any]:
-    return _read_json("stock.json", {"lastUpdatedIST": ist_timestamp(), "medicines": []})
+    return _read_state("stock", "stock.json", {"lastUpdatedIST": ist_timestamp(), "medicines": []})
 
 
 @app.post("/api/save-stock")
@@ -109,39 +134,60 @@ async def save_stock(request: Request) -> dict[str, Any]:
         raise HTTPException(status_code=400, detail="Invalid stock payload")
     data["lastUpdatedIST"] = data.get("lastUpdatedIST") or ist_timestamp()
     data["savedAt"] = int(time.time() * 1000)
-    _write_json("stock.json", data)
+    _write_state("stock", "stock.json", data)
     return {"ok": True, "stock": data}
 
 
 @app.get("/api/config")
 def get_config() -> dict[str, Any]:
-    return _read_json("config.json", {})
+    return _read_state("config", "config.json", {})
 
 
 @app.post("/api/save-config")
 async def save_config(request: Request) -> dict[str, Any]:
     data = await request.json()
     data["savedAt"] = int(time.time() * 1000)
-    _write_json("config.json", data)
+    _write_state("config", "config.json", data)
     return {"ok": True, "config": data}
 
 
 @app.get("/api/documents")
-def get_documents() -> dict[str, Any]:
-    return _read_json("documents.json", {"savedAt": 0, "documents": []})
+def get_documents(request: Request) -> dict[str, Any]:
+    return neon_store.read_documents(_read_json, base_url=_public_base_url(request))
 
 
 @app.post("/api/save-documents")
 async def save_documents(request: Request) -> dict[str, Any]:
     data = await request.json()
-    data["savedAt"] = int(time.time() * 1000)
-    _write_json("documents.json", data)
-    return {"ok": True, "documents": data}
+    docs_list = data.get("documents", [])
+    saved_payload = neon_store.save_documents(
+        docs_list,
+        _read_json,
+        _write_json,
+        base_url=_public_base_url(request),
+    )
+    return {"ok": True, "documents": saved_payload}
+
+
+@app.get("/api/documents/{doc_id}/file")
+def download_document_file(doc_id: str) -> Response:
+    result = neon_store.get_document_binary(doc_id, _read_json)
+    if not result:
+        raise HTTPException(status_code=404, detail="Document file not found")
+    raw_bytes, mime_type, file_name = result
+    return Response(
+        content=raw_bytes,
+        media_type=mime_type or "application/octet-stream",
+        headers={
+            "Content-Disposition": f'inline; filename="{file_name}"',
+            "Cache-Control": "public, max-age=3600",
+        },
+    )
 
 
 @app.get("/api/sales")
 def get_sales() -> dict[str, Any]:
-    return _read_json("sales.json", {"savedAt": 0, "sales": []})
+    return _read_state("sales", "sales.json", {"savedAt": 0, "sales": []})
 
 
 @app.post("/api/sales")
@@ -151,7 +197,7 @@ async def save_sales(request: Request) -> dict[str, Any]:
         "savedAt": int(time.time() * 1000),
         "sales": data.get("sales", []),
     }
-    _write_json("sales.json", payload)
+    _write_state("sales", "sales.json", payload)
     return {"ok": True, **payload}
 
 
@@ -165,7 +211,7 @@ async def analyze_marg_report(file: UploadFile = File(...)) -> dict[str, Any]:
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    current_stock = _read_json("stock.json", {"lastUpdatedIST": ist_timestamp(), "medicines": []})
+    current_stock = _read_state("stock", "stock.json", {"lastUpdatedIST": ist_timestamp(), "medicines": []})
     analysis = analyze_marg_diff(current_stock.get("medicines", []), imported_rows)
     return {"ok": True, "filename": file.filename, **analysis}
 
@@ -180,7 +226,7 @@ async def apply_marg_report(file: UploadFile = File(...)) -> dict[str, Any]:
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    current_stock = _read_json("stock.json", {"lastUpdatedIST": ist_timestamp(), "medicines": []})
+    current_stock = _read_state("stock", "stock.json", {"lastUpdatedIST": ist_timestamp(), "medicines": []})
     analysis = analyze_marg_diff(current_stock.get("medicines", []), imported_rows)
 
     updated_stock = {
@@ -194,7 +240,7 @@ async def apply_marg_report(file: UploadFile = File(...)) -> dict[str, Any]:
         },
         "medicines": analysis["mergedMedicines"],
     }
-    _write_json("stock.json", updated_stock)
+    _write_state("stock", "stock.json", updated_stock)
     return {"ok": True, "summary": analysis["summary"], "stock": updated_stock}
 
 
@@ -203,8 +249,8 @@ def export_marg_xlsx() -> Response:
     import io
     from openpyxl import Workbook
 
-    cfg = _read_json("config.json", {})
-    stock = _read_json("stock.json", {"medicines": []})
+    cfg = _read_state("config", "config.json", {})
+    stock = _read_state("stock", "stock.json", {"medicines": []})
     store_name = (cfg.get("store") or {}).get("tradeName", "SHREE GANESH MEDICAL STORE").upper()
     today_label = datetime.now(IST).strftime("%d-%m-%Y")
 
