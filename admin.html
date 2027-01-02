@@ -434,7 +434,7 @@
         <div class="liquid-glass-card rounded-2xl p-gutter-md md:p-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
           <div>
             <h2 class="font-headline text-headline-md text-on-surface">Update Stock</h2>
-            <p class="font-body text-body-sm text-on-surface-muted">Choose <strong>Manual Stock Update</strong> to edit items individually, or <strong>Import from MARG</strong> to analyze &amp; auto-update from your Marg weekly report.</p>
+            <p class="font-body text-body-sm text-on-surface-muted">Choose <strong>Manual Stock Update</strong> to edit items individually, or <strong>Import from MARG</strong> to preview and import your Marg weekly report.</p>
           </div>
 
           <!-- TWO OPTIONS: MANUAL STOCK UPDATE & IMPORT FROM MARG -->
@@ -501,19 +501,13 @@
           </div>
         </div>
 
-        <!-- OPTION 2: IMPORT FROM MARG FORM & AUTO-UPDATE RESULT -->
+        <!-- OPTION 2: IMPORT FROM MARG FORM (ANALYZE PREVIEW -> IMPORT STOCK BUTTON) -->
         <div id="subpanel-marg-import" hidden class="liquid-glass-card rounded-2xl p-gutter-lg flex flex-col gap-gutter-md pop-in">
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-subtle pb-3">
-            <div>
-              <h3 class="font-headline text-title-lg text-on-surface">Import Weekly Report from Marg ERP</h3>
-              <p class="text-xs sm:text-sm text-on-surface-muted mt-0.5">
-                Upload your Marg ERP 9+ / Tally / Busy weekly stock statement (<strong>.xlsx</strong> or <strong>.csv</strong>). Our system analyzes batches, expiry dates, and closing quantities and updates your store stock automatically.
-              </p>
-            </div>
-            <button type="button" onclick="downloadSampleMargCsv()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-primary text-primary text-xs font-semibold hover:bg-primary-container">
-              <span class="material-symbols-outlined text-sm">download</span>
-              <span>Sample Marg Report</span>
-            </button>
+          <div class="border-b border-outline-subtle pb-3">
+            <h3 class="font-headline text-title-lg text-on-surface">Import Weekly Report from Marg ERP</h3>
+            <p class="text-xs sm:text-sm text-on-surface-muted mt-0.5">
+              Choose your Marg ERP 9+ / Tally / Busy weekly stock file (<strong>.xlsx</strong> or <strong>.csv</strong>) to analyze stock updates, new medicines, and near-expiry alerts. Your live stock only changes when you click <strong>Import Stock</strong>.
+            </p>
           </div>
 
           <form id="margUploadForm" class="bg-surface-subtle border-2 border-dashed border-brand-teal/60 rounded-2xl p-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -522,20 +516,20 @@
               <input type="file" id="margFileInput" accept=".xlsx,.xlsm,.csv" required class="text-xs file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-primary-container file:text-on-primary-container hover:file:bg-brand-teal hover:file:text-white cursor-pointer" />
               <span id="margStatusText" class="text-xs font-semibold text-primary"></span>
             </div>
-            <button id="margAnalyzeBtn" type="submit" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-primary text-on-primary text-sm font-semibold hover:bg-brand-teal shadow-md shrink-0">
-              <span class="material-symbols-outlined text-lg">auto_fix_high</span>
-              <span>Analyze &amp; Update Stock</span>
+            <button id="margAnalyzeBtn" type="submit" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-surface border border-primary text-primary text-sm font-semibold hover:bg-primary-container shadow-sm shrink-0">
+              <span class="material-symbols-outlined text-lg">analytics</span>
+              <span>Analyze Report</span>
             </button>
           </form>
 
-          <!-- Marg Auto-Update Report Summary -->
+          <!-- Marg Analysis Preview Box (Shown BEFORE Stock Import) -->
           <div id="margAnalysisBox" hidden class="bg-surface-mint border border-caduceus-green rounded-2xl p-gutter-md flex flex-col gap-gutter-md pop-in">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="inline-flex items-center gap-2 text-on-success-container font-headline text-sm sm:text-base font-bold">
-                <span class="material-symbols-outlined text-success">check_circle</span>
-                <span id="margResultHeadline">Marg Report Analyzed &amp; Stock Automatically Updated!</span>
+              <div class="inline-flex items-center gap-2 text-on-primary-container font-headline text-sm sm:text-base font-bold">
+                <span class="material-symbols-outlined text-primary">preview</span>
+                <span id="margResultHeadline">Marg Report Analyzed — Review Before Importing</span>
               </div>
-              <button type="button" onclick="discardMargAnalysis()" class="px-3 py-1 rounded-full bg-surface border border-outline text-xs font-semibold text-on-surface-muted hover:text-on-surface">Close Report</button>
+              <span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container border border-brand-amber text-[11px] font-semibold">Pending Import</span>
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
@@ -544,7 +538,7 @@
                 <div id="margStatTotal" class="text-lg font-bold text-on-surface tabular-nums">0</div>
               </div>
               <div class="bg-surface rounded-xl p-2.5 border border-outline-subtle">
-                <div class="text-[11px] font-semibold text-on-surface-muted uppercase">Stock Updated</div>
+                <div class="text-[11px] font-semibold text-on-surface-muted uppercase">Update Stock</div>
                 <div id="margStatUpdated" class="text-lg font-bold text-primary tabular-nums">0</div>
               </div>
               <div class="bg-surface rounded-xl p-2.5 border border-outline-subtle">
@@ -564,11 +558,19 @@
                     <th class="px-3 py-2">Medicine</th>
                     <th class="px-3 py-2">Quantity Change</th>
                     <th class="px-3 py-2">Batch / Expiry</th>
-                    <th class="px-3 py-2">Status</th>
+                    <th class="px-3 py-2">Type</th>
                   </tr>
                 </thead>
                 <tbody id="margPreviewBody" class="divide-y divide-outline-subtle"></tbody>
               </table>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+              <button type="button" onclick="discardMargAnalysis()" class="px-4 py-2 rounded-full bg-surface border border-outline text-xs font-semibold text-on-surface-muted hover:bg-error-container hover:text-error">Discard</button>
+              <button id="margImportStockBtn" type="button" onclick="applyMargStockImport()" class="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-primary text-on-primary text-sm font-semibold hover:bg-brand-teal shadow-md">
+                <span class="material-symbols-outlined text-lg">download_done</span>
+                <span>Import Stock</span>
+              </button>
             </div>
           </div>
         </div>

@@ -4,6 +4,7 @@ let adminDocs = [];
 let salesLog = [];
 let consCategory = 'All';
 let lastProcessedMargKey = '';
+let pendingMargAnalysis = null;
 
 const addStockDrafts = new Map();
 const consumptionCounts = new Map();
@@ -1079,7 +1080,7 @@ async function processMargReportFile(file, forceRun) {
   const statusEl = document.getElementById('margStatusText');
   const analyzeBtn = document.getElementById('margAnalyzeBtn');
   if (analyzeBtn) analyzeBtn.disabled = true;
-  statusEl.textContent = `Analyzing "${file.name}" & updating stock automatically...`;
+  statusEl.textContent = `Analyzing "${file.name}"... (stock not modified yet)`;
 
   const apiBase = getApiBase();
   if (apiBase) {
@@ -1090,14 +1091,11 @@ async function processMargReportFile(file, forceRun) {
       const analysis = await analyzeRes.json();
       if (!analyzeRes.ok) throw new Error(analysis.detail || 'Marg analysis failed');
 
-      if (analysis.mergedMedicines) {
-        adminStock.medicines = analysis.mergedMedicines;
-        saveStockState();
-      }
+      pendingMargAnalysis = analysis;
       lastProcessedMargKey = fileKey;
       renderMargAnalysisPreview(analysis);
-      statusEl.textContent = `Analyzed & updated from "${file.name}" via backend.`;
-      showToast('Marg report analyzed & stock automatically updated!');
+      statusEl.textContent = `Analyzed "${file.name}". Review the changes below and click Import Stock to apply.`;
+      showToast('Marg report analyzed. Click Import Stock to update inventory.');
       if (analyzeBtn) analyzeBtn.disabled = false;
       return;
     } catch (err) {
@@ -1121,14 +1119,11 @@ async function processMargReportFile(file, forceRun) {
   reader.onload = (evt) => {
     try {
       const analysis = analyzeMargCsvLocally(evt.target.result);
-      if (analysis.mergedMedicines) {
-        adminStock.medicines = analysis.mergedMedicines;
-        saveStockState();
-      }
+      pendingMargAnalysis = analysis;
       lastProcessedMargKey = fileKey;
       renderMargAnalysisPreview(analysis);
-      statusEl.textContent = `Analyzed & stock updated automatically from "${file.name}".`;
-      showToast('Marg report analyzed & stock automatically updated!');
+      statusEl.textContent = `Analyzed "${file.name}". Review below and click Import Stock to apply.`;
+      showToast('Marg report analyzed. Click Import Stock to update inventory.');
     } catch (err) {
       statusEl.textContent = err.message;
       showToast(err.message);
@@ -1265,50 +1260,65 @@ function renderMargAnalysisPreview(data) {
   (data.updatedItems || []).forEach(u => {
     const deltaStr = u.delta >= 0 ? `+${u.delta}` : `${u.delta}`;
     const deltaColor = u.delta >= 0 ? 'text-success' : 'text-error';
+    const expBadge = isNearExpiry(u.expiryDate)
+      ? '<span class="ml-1 px-1.5 py-0.5 rounded-full bg-error-container text-error font-semibold">Near Expiry</span>'
+      : '';
     rows.push(`
       <tr>
         <td class="px-3 py-2 font-semibold">${u.name}</td>
         <td class="px-3 py-2 tabular-nums">${u.oldQty} &rarr; <strong>${u.newQty}</strong> <span class="${deltaColor} font-bold">(${deltaStr})</span></td>
-        <td class="px-3 py-2 tabular-nums">${u.batchNo} • ${u.expiryDate}</td>
-        <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-semibold">Updated</span></td>
+        <td class="px-3 py-2 tabular-nums">${u.batchNo} • ${u.expiryDate}${expBadge}</td>
+        <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-semibold">Will Update</span></td>
       </tr>`);
   });
   (data.newItems || []).forEach(n => {
+    const expBadge = isNearExpiry(n.expiryDate)
+      ? '<span class="ml-1 px-1.5 py-0.5 rounded-full bg-error-container text-error font-semibold">Near Expiry</span>'
+      : '';
     rows.push(`
       <tr>
         <td class="px-3 py-2 font-semibold">${n.name}</td>
         <td class="px-3 py-2 tabular-nums"><strong>${n.qty} units</strong></td>
-        <td class="px-3 py-2 tabular-nums">${n.batchNo} • ${n.expiryDate}</td>
-        <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-semibold">New Added</span></td>
+        <td class="px-3 py-2 tabular-nums">${n.batchNo} • ${n.expiryDate}${expBadge}</td>
+        <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-semibold">New Medicine</span></td>
       </tr>`);
   });
+  (data.nearExpiryAlerts || []).forEach(ex => {
+    const alreadyShown = (data.updatedItems || []).some(u => u.name === ex.name) || (data.newItems || []).some(n => n.name === ex.name);
+    if (!alreadyShown) {
+      rows.push(`
+        <tr>
+          <td class="px-3 py-2 font-semibold">${ex.name}</td>
+          <td class="px-3 py-2 tabular-nums">${ex.qty} units (unchanged)</td>
+          <td class="px-3 py-2 tabular-nums">${ex.batchNo} • ${ex.expiryDate}</td>
+          <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full bg-error-container text-error font-semibold">Near Expiry</span></td>
+        </tr>`);
+    }
+  });
   if (rows.length === 0) {
-    rows.push('<tr><td colspan="4" class="px-3 py-3 text-center text-on-surface-muted">All items in this Marg report already matched current stock.</td></tr>');
+    rows.push('<tr><td colspan="4" class="px-3 py-3 text-center text-on-surface-muted">All items in this Marg report already match current stock.</td></tr>');
   }
   document.getElementById('margPreviewBody').innerHTML = rows.join('');
   document.getElementById('margAnalysisBox').hidden = false;
+  const importBtn = document.getElementById('margImportStockBtn');
+  if (importBtn) importBtn.disabled = !data.mergedMedicines || (s.updatedCount === 0 && s.newCount === 0);
 }
 
 function discardMargAnalysis() {
+  pendingMargAnalysis = null;
   lastProcessedMargKey = '';
   document.getElementById('margAnalysisBox').hidden = true;
   document.getElementById('margFileInput').value = '';
   document.getElementById('margStatusText').textContent = '';
 }
 
-function downloadSampleMargCsv() {
-  const csv = [
-    'SHREE GANESH MEDICAL STORE - MARG ERP 9+ STOCK STATEMENT',
-    'Stock Valuation Report As On 02-01-2027',
-    '',
-    'Item Name,Company,Salt,Pack,Batch No,Exp Date,Cl. Qty,PTR,MRP',
-    'Dolo 650,Micro Labs Ltd,Paracetamol IP 650mg,Strip of 15,DL2609B,08/28,85,24.50,34.00',
-    'Augmentin 625 Duo,GlaxoSmithKline,Amoxycillin 500mg + Clavulanic Acid 125mg,Strip of 10,AG2608C,09/27,42,162.00,223.00',
-    'Glycomet-GP 2,USV Pvt Ltd,Glimepiride 2mg + Metformin 500mg SR,Strip of 15,GL2610A,02/27,18,148.00,208.00',
-    'Mixtard 30 HM Penfill,Novo Nordisk,Human Insulin 30/70 100 IU/ml,3ml Cartridge,MX2611D,06/27,12,290.00,385.00',
-    'Pantocid DSR Capsule,Sun Pharma,Pantoprazole 40mg + Domperidone 30mg,Strip of 15,PN2612E,11/28,36,152.00,218.00'
-  ].join('\n');
-  triggerDownload(csv, 'marg-erp-weekly-stock-sample.csv', 'text/csv');
+function applyMargStockImport() {
+  if (!pendingMargAnalysis || !pendingMargAnalysis.mergedMedicines) return;
+  const summary = pendingMargAnalysis.summary || {};
+  adminStock.medicines = pendingMargAnalysis.mergedMedicines;
+  saveStockState();
+  discardMargAnalysis();
+  showToast(`Imported stock from Marg (${summary.updatedCount || 0} updated, ${summary.newCount || 0} new)!`);
 }
 
 document.getElementById('adminDetailsForm').addEventListener('submit', (e) => {
