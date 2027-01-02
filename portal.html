@@ -6,28 +6,7 @@
   <title>UP FSDA Statutory Pharmacy Compliance Portal — Shree Ganesh Medical Store</title>
   <link rel="alternate" type="text/markdown" href="/AGENTS.md" title="AI Agent Stock Lookup Instructions" />
   <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs Discovery Summary" />
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Pharmacy",
-    "name": "Shree Ganesh Medical Store",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "Shop No. 12, Ground Floor, Halwasiya Market, Hazratganj",
-      "addressLocality": "Lucknow",
-      "addressRegion": "UP",
-      "postalCode": "226001",
-      "addressCountry": "IN"
-    },
-    "telephone": "+91 522 261 4820",
-    "openingHours": "Mo-Sa 09:00-21:00",
-    "potentialAction": {
-      "@type": "SearchAction",
-      "target": "https://up-fsda-pharmacy-backend.onrender.com/api/stock/search?q={search_term_string}",
-      "query-input": "required name=search_term_string"
-    }
-  }
-  </script>
+  <!-- SSR_LIVE_JSONLD -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">
     globalThis.tailwind = globalThis.tailwind || {};
@@ -733,6 +712,7 @@
     </div>
   </div>
 
+  <!-- SSR_LIVE_STOCK_SUMMARY -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="icons.js"></script>
   <script src="app.js"></script>

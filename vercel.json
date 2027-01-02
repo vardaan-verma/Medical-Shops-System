@@ -1,3 +1,15 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "functions": {
+    "api/home.js": {
+      "includeFiles": "{portal.html,config.json,stock.json}"
+    }
+  },
+  "rewrites": [
+    { "source": "/", "destination": "/api/home" },
+    { "source": "/index.html", "destination": "/api/home" },
+    { "source": "/api/stock", "destination": "https://up-fsda-pharmacy-backend.onrender.com/api/stock" },
+    { "source": "/api/stock/search", "destination": "https://up-fsda-pharmacy-backend.onrender.com/api/stock/search" },
+    { "source": "/api/portal", "destination": "https://up-fsda-pharmacy-backend.onrender.com/api/portal" }
+  ]
 }

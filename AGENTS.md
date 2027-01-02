@@ -26,6 +26,7 @@ Never guess stock status from stale training data. Always query the live read-on
 
 ### Option A: Search for a Specific Medicine or Generic Salt
 ```http
+GET https://medical-shops-system.vercel.app/api/stock/search?q=<medicine-or-salt>
 GET https://up-fsda-pharmacy-backend.onrender.com/api/stock/search?q=<medicine-or-salt>
 ```
 Returns:
@@ -34,13 +35,16 @@ Returns:
 - `count`: Number of matching medicines
 - `matches`: Array of matching items with `brandName`, `genericName`, `medType` (`Rx`, `OTC`, or custom type), `rx`, `category`, `packSize`, `mrp`, `qty`, `status` (`In Stock`, `Low Stock`, `Out of Stock`), `batchNo`, `expiryDate`
 
-### Option B: Fetch Full Live Stock Inventory
+### Option B: Read Homepage Directly or Fetch Full Live Stock
+- Public Website (server-rendered with live stock & JSON-LD `OfferCatalog`): `https://medical-shops-system.vercel.app/`
 ```http
+GET https://medical-shops-system.vercel.app/api/stock
 GET https://up-fsda-pharmacy-backend.onrender.com/api/stock
 ```
 
 ### Option C: Fetch Complete Public Portal Bundle (Config + Live Stock + Public Documents)
 ```http
+GET https://medical-shops-system.vercel.app/api/portal
 GET https://up-fsda-pharmacy-backend.onrender.com/api/portal
 ```
 

@@ -2,9 +2,10 @@
 
 > Retail Pharmacy Public Transparency & Medicine Availability Portal (Hazratganj, Lucknow, UP - 226001)
 
-- Store Guide & Agent Instructions: `/AGENTS.md`
-- Search Live Medicine Availability: `https://up-fsda-pharmacy-backend.onrender.com/api/stock/search?q={medicine_or_salt}`
-- Full Live Stock JSON: `https://up-fsda-pharmacy-backend.onrender.com/api/stock`
-- Full Portal JSON (Config + Stock + Documents): `https://up-fsda-pharmacy-backend.onrender.com/api/portal`
+- Live Website (SSR Medicine Catalog + JSON-LD): `https://medical-shops-system.vercel.app/`
+- Store Guide & Agent Instructions: `https://medical-shops-system.vercel.app/AGENTS.md`
+- Search Live Medicine Availability: `https://medical-shops-system.vercel.app/api/stock/search?q={medicine_or_salt}`
+- Full Live Stock JSON: `https://medical-shops-system.vercel.app/api/stock`
+- Full Portal JSON (Config + Stock + Documents): `https://medical-shops-system.vercel.app/api/portal`
 - Counter Phone: `+91 522 261 4820`
 - Note: Public disclosure & availability check only (no online medicine sales).

@@ -9,6 +9,11 @@ class PharmacyHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=ROOT_DIR, **kwargs)
 
+    def do_GET(self):
+        if self.path in ("/", "/index.html"):
+            self.path = "/portal.html"
+        return super().do_GET()
+
     def end_headers(self):
         self.send_header("Cache-Control", "no-store, must-revalidate")
         super().end_headers()
